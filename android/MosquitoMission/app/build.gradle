@@ -1,0 +1,32 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'org.targetmalaria.mosquitomission'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'org.targetmalaria.mosquitomission'
+        minSdk 26
+        targetSdk 34
+        // Bump both together for every build so it installs over the old one and keeps progress
+        versionCode 1
+        versionName '0.2.2'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    // APK is named after the version, e.g. MosquitoMission_V0.2.2.apk
+    applicationVariants.all { variant ->
+        variant.outputs.all { outputFileName = "MosquitoMission_V${variant.versionName}.apk" }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

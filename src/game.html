@@ -280,7 +280,7 @@ svg{display:block}
     <div class="title">
       <img class="tmlogo" src="data:image/png;base64,/*WORDMARK*/" alt="Target Malaria">
       <div class="b">MOSQUITO<br>MISSION</div>
-      <div class="c">Uganda Insectary · v0.2.1</div>
+      <div class="c">Uganda Insectary · v0.2.2</div>
     </div>
     <div style="flex:1">
       <p>Run a busy mosquito research insectary. Raise mosquitoes from egg to adult, keep the kit running, pass QC and build a skilled team.</p>
@@ -852,6 +852,13 @@ $('#app').addEventListener('pointerdown',e=>{if(state!=='play')return;initAudio(
   const r=e.target.closest('[data-r]');if(r){tapRoom(+r.dataset.r);render();return}
   if(R.sel){R.sel=null;render()}
 });
+window.onAndroidBack=()=>{const vis=SCR.find(id=>!$('#'+id).hidden);
+  if(!vis){if(state==='play'){state='paused';show('pause');save();return true}return true}
+  if(vis==='menu')return false;
+  if(vis==='pause'){state='play';show(null);return true}
+  if(vis==='help'||vis==='settings'){show(back||'menu');return true}
+  if(vis==='info'){state='play';show(null);return true}
+  return true};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'){state='paused';show('pause');save()}});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 

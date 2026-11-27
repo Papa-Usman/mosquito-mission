@@ -4,7 +4,7 @@ A landscape, mobile-first time-management game about running a mosquito research
 
 All organisations, programmes, strains, numbers and procedures in the game are fictional and simplified.
 
-## Current version: v0.2.1
+## Current version: v0.2.2
 
 - Production line: Incoming, Hatchery, Larval room, Adult room, QC Lab, Dispatch
 - Batches show their real life stage, with an illustrated scene and an info card for each room
@@ -26,6 +26,8 @@ All organisations, programmes, strains, numbers and procedures in the game are f
 | `src/build.py` | Rebuilds `index.html` from the source |
 | `tests/` | Playwright scripts: an automated multi-shift bot and a full tutorial run |
 | `_headers` | Cloudflare Pages cache headers |
+| `og-image.jpg` | Share preview image for links |
+| `android/` | Android Studio project (landscape WebView wrapper). Its `assets/index.html` is a copy of the root `index.html` |
 
 ## Build and test
 
@@ -39,3 +41,10 @@ python3 tests/tut.py
 ## Deploy
 
 Cloudflare Pages is connected to the `main` branch. Framework preset None, no build command, output directory `/`. Every push to `main` redeploys.
+
+## Android app
+
+1. Copy `android/` to `C:\dev\MosquitoMission-android` (not OneDrive).
+2. In Android Studio open the inner `MosquitoMission` folder (the one with `settings.gradle`).
+3. After sync: Build > Generate App Bundles or APKs > Generate APKs. Output: `MosquitoMission_V<version>.apk`.
+4. For each release copy the root `index.html` into `android/MosquitoMission/app/src/main/assets/` and bump `versionCode` and `versionName` in `app/build.gradle`.
