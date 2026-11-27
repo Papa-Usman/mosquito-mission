@@ -27,6 +27,7 @@ All organisations, programmes, strains, numbers and procedures in the game are f
 | `tests/` | Playwright scripts: an automated multi-shift bot and a full tutorial run |
 | `_headers` | Cloudflare Pages cache headers |
 | `og-image.jpg` | Share preview image for links |
+| `MosquitoMission.apk` | Latest Android build (v0.2.2, debug-signed). The menu shows a download button on Android browsers |
 | `android/` | Android Studio project (landscape WebView wrapper). Its `assets/index.html` is a copy of the root `index.html` |
 
 ## Build and test
@@ -48,3 +49,5 @@ Cloudflare Pages is connected to the `main` branch. Framework preset None, no bu
 2. In Android Studio open the inner `MosquitoMission` folder (the one with `settings.gradle`).
 3. After sync: Build > Generate App Bundles or APKs > Generate APKs. Output: `MosquitoMission_V<version>.apk`.
 4. For each release copy the root `index.html` into `android/MosquitoMission/app/src/main/assets/` and bump `versionCode` and `versionName` in `app/build.gradle`.
+
+To publish a new APK: build it in Android Studio, then replace `MosquitoMission.apk` in the repo root and push.

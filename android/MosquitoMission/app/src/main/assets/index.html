@@ -191,6 +191,8 @@ svg{display:block}
 .card p{margin:4px 0;font-size:13.5px;line-height:1.35}
 .bigbtn{display:block;width:100%;height:44px;border-radius:10px;background:var(--olive);color:#fff;font-size:20px;font-weight:800;margin-top:8px}
 .bigbtn.alt{background:#e3dcc4;color:var(--olive)}
+a.bigbtn{text-decoration:none;text-align:center;line-height:44px;font-family:var(--fh)}
+.bigbtn.apk{background:var(--gold);color:var(--olive)}
 .row2{display:flex;gap:8px}.row2>*{flex:1}
 #menu{background:radial-gradient(circle at 30% 20%,#5c6a3a,#2a311b)}
 #menu .card{max-width:580px;display:flex;gap:18px;align-items:center}
@@ -294,6 +296,7 @@ svg{display:block}
       <button class="bigbtn" data-ui="continue" id="bCont" hidden>Continue</button>
       <button class="bigbtn" data-ui="new" id="bNew">New game</button>
       <div class="row2"><button class="bigbtn alt" data-ui="help">How to play</button><button class="bigbtn alt" data-ui="settings">Settings</button></div>
+      <a class="bigbtn apk" id="bApk" href="MosquitoMission.apk" download hidden>📱 Get the Android app</a>
       <p class="disc">A game inspired by real research. All organisations, programmes, strains, numbers and procedures in this game are fictional and simplified.</p>
     </div>
   </div>
@@ -874,6 +877,7 @@ function frame(now){const real=Math.min(0.05,(now-last)/1000);last=now;
   if(state==='play'){const steps=speed>1?2:1;for(let k=0;k<steps;k++)update(real*speed/steps);acc+=real;if(acc>0.05&&state==='play'){acc=0;render()}musicTick()}
   drawFx(real);requestAnimationFrame(frame)}
 $('#menuCycle').innerHTML=$('#helpCycle').innerHTML=['egg','larva','pupa','adult'].map((k,i)=>`<figure>${art(k,'#404A29')}<figcaption>${['Egg','Larva','Pupa','Adult'][i]}</figcaption></figure>`).join('<span class="ar">▶</span>');
+if(/Android/i.test(navigator.userAgent)&&!window.AndroidBridge)$('#bApk').hidden=false;
 G=load();$('#bCont').hidden=!G;if(G)$('#bNew').classList.add('alt');
 requestAnimationFrame(frame);
 window.__mm={get G(){return G},get R(){return R},get state(){return state},update,startShift,endShift,newGame:()=>{G=newGame();return G},spawnOffer,accept,tapBatch,fireEvent,buy,train,hire,tutGo,endTut,render,setState:s=>state=s};
