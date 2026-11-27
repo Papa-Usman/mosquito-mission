@@ -4,7 +4,7 @@ A landscape, mobile-first time-management game about running a mosquito research
 
 All organisations, programmes, strains, numbers and procedures in the game are fictional and simplified.
 
-## Current version: v0.2
+## Current version: v0.2.1
 
 - Production line: Incoming, Hatchery, Larval room, Adult room, QC Lab, Dispatch
 - Batches show their real life stage, with an illustrated scene and an info card for each room
@@ -20,6 +20,8 @@ All organisations, programmes, strains, numbers and procedures in the game are f
 | --- | --- |
 | `index.html` | The built game (one self-contained file). This is what Cloudflare Pages serves. |
 | `src/game.html` | The game source, with a `/*FONTS*/` placeholder |
+| `src/assets/` | Base64 favicon, home-screen icon and Target Malaria wordmark used by the build |
+| `icons/` | App icons (32, 180, 192, 512 px) cut from the TM mosquito panel |
 | `src/fonts.css` | Barlow and Barlow Condensed, embedded as base64 so the game works offline |
 | `src/build.py` | Rebuilds `index.html` from the source |
 | `tests/` | Playwright scripts: an automated multi-shift bot and a full tutorial run |
