@@ -9,8 +9,8 @@ android {
         minSdk 26
         targetSdk 34
         // Bump both together for every build so it installs over the old one and keeps progress
-        versionCode 1
-        versionName '0.2.2'
+        versionCode 2
+        versionName '0.2.3'
     }
 
     buildTypes {

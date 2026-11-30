@@ -4,7 +4,7 @@ A landscape, mobile-first time-management game about running a mosquito research
 
 All organisations, programmes, strains, numbers and procedures in the game are fictional and simplified.
 
-## Current version: v0.2.2
+## Current version: v0.2.3
 
 - Production line: Incoming, Hatchery, Larval room, Adult room, QC Lab, Dispatch
 - Batches show their real life stage, with an illustrated scene and an info card for each room
