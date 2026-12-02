@@ -4,7 +4,9 @@ A landscape, mobile-first time-management game about running a mosquito research
 
 All organisations, programmes, strains, numbers and procedures in the game are fictional and simplified.
 
-## Current version: v0.3.1 (the long game)
+## Current version: v0.3.2 (the long game)
+
+- v0.3.2: auto-transfers and the egg auto-loader now wait 4s before moving a batch (2s with a second upgrade level) and can jam. A jam stops that conveyor until you tap Clear jam, or a free 4-star engineer clears it. Jams get more likely at higher facility levels.
 
 - v0.3.1: Abbey, Master Engineer, joins your team when the facility reaches level 5. He fixes twice as fast as any other engineer, services and repairs by himself, and every room wears 10% slower while he is on the team. He does not take up an engineer place.
 

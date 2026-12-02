@@ -296,7 +296,7 @@ a.bigbtn{text-decoration:none;text-align:center;line-height:44px;font-family:var
     <div class="title">
       <img class="tmlogo" src="data:image/png;base64,/*WORDMARK*/" alt="Target Malaria">
       <div class="b">MOSQUITO<br>MISSION</div>
-      <div class="c">Uganda Insectary · v0.3.1</div>
+      <div class="c">Uganda Insectary · v0.3.2</div>
     </div>
     <div style="flex:1">
       <p>Run a busy mosquito research insectary. Raise mosquitoes from egg to adult, keep the kit running, pass QC and build a skilled team.</p>
@@ -334,7 +334,7 @@ a.bigbtn{text-decoration:none;text-align:center;line-height:44px;font-family:var
 <script>
 {
 'use strict';
-const VERSION='0.3.1';
+const VERSION='0.3.2';
 const $=s=>document.querySelector(s);
 const SHIFT_LEN=180;
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -418,11 +418,11 @@ const UP=[
  {id:'gen',n:'Backup generator',d:'Power cuts no longer stop the facility',c:[900],f:[1],st:-1,upk:20},
  {id:'temp',n:'Temperature monitoring',d:'Excursions do less harm. +3 starting batch quality',c:[650],f:[1],st:-1,upk:10},
  {id:'alarm',n:'Equipment alarms',d:'Rooms wear 30% slower (45% at level 2)',c:[800,2400],f:[1,4],st:-1,upk:15},
- {id:'conv',n:'Auto-transfer: Hatchery to Larval',d:'Ready hatch batches move on by themselves',c:[1200],f:[2],st:-1,upk:20},
- {id:'conv2',n:'Auto-transfer: Larval to Adult',d:'Ready pupae move on by themselves',c:[4000],f:[4],st:-1,upk:25},
- {id:'conv3',n:'Auto-transfer: Adult to QC',d:'Ready adults move on by themselves',c:[5000],f:[5],st:-1,upk:25},
- {id:'autoqc',n:'Auto-transfer: QC to Dispatch',d:'Passed batches move on by themselves',c:[1000],f:[2],st:-1,upk:20},
- {id:'incauto',n:'Egg auto-loader',d:'Incoming eggs go into the Hatchery by themselves',c:[3500],f:[4],st:-1,upk:25}];
+ {id:'conv',n:'Auto-transfer: Hatchery to Larval',d:'Moves ready hatch batches on after 4s (2s at level 2). Can jam',c:[1200,3000],f:[2,4],st:-1,upk:20},
+ {id:'conv2',n:'Auto-transfer: Larval to Adult',d:'Moves ready pupae on after 4s (2s at level 2). Can jam',c:[4000,8000],f:[4,6],st:-1,upk:25},
+ {id:'conv3',n:'Auto-transfer: Adult to QC',d:'Moves ready adults on after 4s (2s at level 2). Can jam',c:[5000,10000],f:[5,7],st:-1,upk:25},
+ {id:'autoqc',n:'Auto-transfer: QC to Dispatch',d:'Moves passed batches on after 4s (2s at level 2). Can jam',c:[1000,2800],f:[2,4],st:-1,upk:20},
+ {id:'incauto',n:'Egg auto-loader',d:'Loads a waiting egg batch into the Hatchery every 4s (2s at level 2). Can jam',c:[3500,7000],f:[4,6],st:-1,upk:25}];
 const LEVELS=[
  {n:'Field Insectary',u:[]},
  {n:'Production Insectary',req:{rep:5,orders:8,cost:1200},u:['Plot expansion I','QC scientists','Staff Room and QA Office','Quality audits every 5 shifts']},
@@ -508,7 +508,7 @@ function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&(s.v===2
 function save(){if(!G)return;G.t=(state==='play'||state==='paused')&&R&&!R.tutOn?R.t:0;try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
 let R;
 function newRun(){R={t:0,offers:[],nextOffer:4,evtQ:[],evt:null,power:0,excur:0,rush:0,rushWarn:-1,zone:0,ration:0,
-  sel:null,svc:ST.map(()=>0),svcFix:{},jobs:{},stats:{done:0,late:0,cancel:0,fail:0,earned:0,faults:0,blocked:ST.map(()=>0)},sched:[],away:{},tutOn:false,tut:-1};
+  sel:null,svc:ST.map(()=>0),svcFix:{},jobs:{},stats:{done:0,late:0,cancel:0,fail:0,earned:0,faults:0,blocked:ST.map(()=>0)},sched:[],away:{},tutOn:false,tut:-1,jam:{},loadT:0};
   scheduleShift();}
 let state='menu',speed=1;
 
@@ -713,7 +713,12 @@ function tapRoom(i){if(!R.sel||i<1)return;const s=G.staff.find(x=>x.id===R.sel);
   if(rm.fault)job={k:'repair',t:6};else if(i===2&&R.excur>0)job={k:'excursion',t:5};else if(rm.cond<=70)job={k:'service',t:4};
   if(!job){floatText(el,'Nothing to fix','#6b6f5e',15);return}
   job.t=engTime(s,job.t);job.tot=job.t;job.who=s.id;s.room=i;R.jobs[i]=job;sfx('accept')}
+const AUTO={1:'conv',2:'conv2',3:'conv3',4:'autoqc'};
+const jamName=k=>k==0?'Egg auto-loader':`${ST[k].short} auto-transfer`;
+function maybeJam(k){if(R.tutOn)return;const p=(0.015+0.004*G.fl)*(rs('predmaint')?0.75:1)*(hasB('workshop')?0.8:1);
+  if(Math.random()<p){R.jam[k]={t:0};R.stats.jams=(R.stats.jams||0)+1;toast(`${jamName(k)} jammed! Tap Clear jam`,'red');sfx('alarm');vib([80,40,80])}}
 function roomAct(a,i){const rm=G.rooms[i];const el=$('#room'+i);
+  if(a==='jam'){delete R.jam[i];if(i===1)delete R.jam[0];sfx('fix');floatText(el,'Jam cleared','#3E9A4B',15);return}
   if(a==='svc'){const c=svcCost(i);if(!spend(c)){floatText(el,`Need ◈${c}`,'#D64533',15);return}R.svc[i]=3*(hasB('workshop')?0.7:1);G.tot.svc++;sfx('fix')}
   else if(a==='rep'){const c=repCost(i);if(!spend(c)){floatText(el,`Need ◈${c}`,'#D64533',15);return}R.svc[i]=4*(hasB('workshop')?0.7:1);R.svcFix[i]=1;sfx('fix')}
   else if(a==='qf'){if(!spend(50)){floatText(el,'Need ◈50','#D64533',15);return}rm.fault=false;rm.cond=45;rm.quick++;sfx('fix');floatText(el,'Quick fix: may recur','#E39B1B',14)}}
@@ -801,8 +806,11 @@ function update(dt){
     b.q=Math.max(0,b.q)}
   // automation: equipment and skilled staff
   for(const b of G.batches){if(b.state!=='ready')continue;const t=techAt(b.st);
-    if((b.st===1&&lv('conv'))||(b.st===2&&lv('conv2'))||(b.st===3&&lv('conv3'))||(b.st===4&&lv('autoqc'))||(t&&t.skill>=5&&!R.tutOn))moveOn(b,null,false)}
-  if(lv('incauto')&&!R.tutOn)for(const b of G.batches)if(b.st===0&&!moveOn(b,null,false))break;
+    if(t&&t.skill>=5&&!R.tutOn){moveOn(b,null,false);continue}
+    const L=lv(AUTO[b.st]);if(L&&!R.jam[b.st]&&b.wait>=(L>=2?2:4)&&moveOn(b,null,false))maybeJam(b.st)}
+  const LL=lv('incauto');if(LL&&!R.tutOn&&!R.jam[0]){R.loadT+=dt;if(R.loadT>=(LL>=2?2:4)){const b=G.batches.find(b=>b.st===0);if(b&&moveOn(b,null,false)){R.loadT=0;maybeJam(0)}}}
+  for(const k in R.jam){const j=R.jam[k];const e=G.staff.filter(x=>x.role==='e'&&x.room<0&&!R.away[x.id]&&x.skill>=4).sort((a,b)=>(b.leg||0)-(a.leg||0))[0];
+    if(e){j.t+=dt;if(j.t>=(e.leg?2:5)){delete R.jam[k];floatText($('#room'+Math.max(1,+k)),`Jam cleared by ${e.name}`,'#3E9A4B',15);sfx('fix')}}}
   // facility manager
   const M=mgr();if(M&&!R.tutOn){R.mgrT=(R.mgrT||0)-dt;if(R.mgrT<=0){R.mgrT=2.5;
     const of=R.offers.find(o=>!o.urg);if(of&&G.batches.length+of.n<=totalSlots()*(0.45+0.06*M.skill)){accept(of.id);floatText($('#offers'),`${M.name} accepted an order`,'#404A29',14)}
@@ -846,12 +854,14 @@ function renderRooms(){
     d.cond.className='cond '+cc;d.cond.firstChild.style.width=Math.round(rm.cond)+'%';
     fillSlots(d,ord,Math.max(0,n-bs.length),0);
     let act='';const t=techAt(i);const job=R.jobs[i];
+    const jm=R.jam[i]||(i===1&&R.jam[0]);
     if(rm.fault&&!job&&!(R.svc[i]>0))act=`<button class="brep" data-act="rep:${i}">Repair ◈${repCost(i)}</button><button class="bqf" data-act="qf:${i}">Quick ◈50</button>`;
     else if(job){const e=G.staff.find(x=>x.id===job.who);act=`<div class="stat w">🔧 ${e?e.name:''} ${Math.ceil(job.t)}s</div>`}
     else if(R.svc[i]>0)act=`<div class="stat w">🔧 ${Math.ceil(R.svc[i])}s</div>`;
     else if(rm.cond<=55)act=`<button class="bsvc" data-act="svc:${i}">Service ◈${svcCost(i)}</button>`;
     const qq=i===4?qcAt():null;if(qq&&!rm.fault)act+=`<div class="avs"><div class="av q" data-s="${qq.id}">${qq.name[0]}</div></div>`;
     if(t&&!rm.fault)act+=`<div class="avs"><div class="av t${t.skill>=4?' s4':''}" data-s="${t.id}" style="--f:${Math.round(t.fat/5)*5};--fc:${t.fat>80?'#D64533':t.fat>50?'#E39B1B':'#3E9A4B'}"><i class="fat"></i>${t.name[0]}</div></div>`;
+    if(jm)act=`<button class="brep" data-act="jam:${i}">⚠ Clear jam</button>`+act;
     if(!act)act=`<div class="stat">${Math.round(stageTime(i))}s per batch</div>`;
     const warn=i===2&&R.excur>0?' 🌡️':'';
     setC(d,'rh',d.rh,`<span class="ri">${art(ST[i].art,ST[i].col)}</span><span class="rn">${ST[i].short}${warn}</span><span class="rc${bs.length>=n?' full':''}">${bs.length}/${n}</span>`);
