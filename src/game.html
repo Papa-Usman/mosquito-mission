@@ -128,7 +128,7 @@ svg{display:block}
 .stat.w{color:var(--amber)}
 .avs{display:flex;gap:3px;justify-content:center}
 .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:var(--fh);font-weight:800;color:#fff;font-size:14px;position:relative;flex:none}
-.av.t{background:#2E8BD6}.av.e{background:#C46A1D}
+.av.t{background:#2E8BD6}.av.e{background:#C46A1D}.av.q{background:#7A5CC7}.av.r{background:#16A085}.av.m{background:#404A29}
 .av.s4{box-shadow:0 0 0 2px var(--gold)}
 .fat{position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(var(--fc) calc(var(--f)*1%),transparent 0);-webkit-mask:radial-gradient(circle,transparent 15px,#000 15.5px);mask:radial-gradient(circle,transparent 15px,#000 15.5px)}
 #power{position:absolute;inset:0;background:#1f2416cc;color:#fff;border-radius:10px;display:grid;place-items:center;font-family:var(--fh);font-size:28px;font-weight:800;z-index:5;text-align:center}
@@ -230,6 +230,18 @@ a.bigbtn{text-decoration:none;text-align:center;line-height:44px;font-family:var
 .shophead{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .shophead .bigbtn{width:auto;margin:0;padding:0 18px;height:38px;font-size:18px}
 .shophead .res{font-family:var(--fh);font-weight:800;font-size:22px;color:var(--olive)}
+.tabs{flex-wrap:wrap}
+.lvlcard{background:var(--olive);color:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:14px;align-items:center;margin:6px 0}
+.lvlcard .big{font-family:var(--fh);font-size:40px;font-weight:800;color:var(--gold);line-height:1}
+.lvlcard b{font-family:var(--fh);font-size:20px}
+.req{list-style:none;padding:0;margin:4px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:3px 12px}
+.req li{font-size:13px;display:flex;gap:6px;align-items:center}.req li.ok{color:var(--green)}.req li.no{color:#9a5b18}
+.unl{font-size:12.5px;color:var(--olive);margin:2px 0 6px}
+.achg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:5px;margin:4px 0}
+.ach{border:1px solid var(--line);border-radius:8px;padding:5px 7px;background:var(--paper);font-size:11.5px;line-height:1.2;opacity:.6}
+.ach b{display:block;font-family:var(--fh);font-size:14px}.ach.got{opacity:1;border-color:var(--gold);background:#fbf6e4}
+.siteb{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}.siteb i{width:22px;height:22px;border-radius:4px;background:#e3dcc4;display:block}.siteb i.u{background:var(--olive)}
+.up.own{border-color:var(--green);background:#f1f7ec}.up.lock{opacity:.6}
 .set{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-weight:600}
 .tg{min-width:70px;height:32px;border-radius:8px;background:#cfc9b3;color:#fff;font-size:15px;font-weight:800}.tg.on{background:var(--olive)}
 .help li{font-size:13px;margin:3px 0;line-height:1.3}
@@ -250,6 +262,7 @@ a.bigbtn{text-decoration:none;text-align:center;line-height:44px;font-family:var
     <div class="brand">MOSQUITO MISSION</div>
     <div class="res" id="hCred">◈ <span>0</span></div>
     <div class="res" id="hRep"><b>★</b> <span>0</span></div>
+    <div class="res" id="hSci" hidden>🧬 <span>0</span></div>
     <div id="streak"></div>
     <div id="zone" hidden>IN THE ZONE</div>
     <div id="shiftbox"><div class="lbl"><span id="hShift">Shift 1</span><span id="hTime">3:00</span></div><div id="shiftbar"><i></i></div></div>
@@ -282,7 +295,7 @@ a.bigbtn{text-decoration:none;text-align:center;line-height:44px;font-family:var
     <div class="title">
       <img class="tmlogo" src="data:image/png;base64,/*WORDMARK*/" alt="Target Malaria">
       <div class="b">MOSQUITO<br>MISSION</div>
-      <div class="c">Uganda Insectary · v0.2.3</div>
+      <div class="c">Uganda Insectary · v0.3</div>
     </div>
     <div style="flex:1">
       <p>Run a busy mosquito research insectary. Raise mosquitoes from egg to adult, keep the kit running, pass QC and build a skilled team.</p>
@@ -320,7 +333,7 @@ a.bigbtn{text-decoration:none;text-align:center;line-height:44px;font-family:var
 <script>
 {
 'use strict';
-const VERSION='0.2';
+const VERSION='0.3';
 const $=s=>document.querySelector(s);
 const SHIFT_LEN=180;
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -378,31 +391,104 @@ const INFO=[
  ['Adults','Adults emerge from the pupa at the water surface and are kept in mesh cages. Only females bite, because they need a blood meal to develop eggs. Males feed on sugar.'],
  ['Quality control','QC asks: is this batch good enough for what the research team needs? A batch that has waited too long, or sat in a faulty room, can fail and must be replaced.'],
  ['Dispatch','Batches are packed, labelled and tracked for the research team. In real insectaries, containment and careful records matter at every step.']];
-const Q={basic:{n:'Basic',t:55,m:1},good:{n:'Good',t:68,m:1.25},high:{n:'High',t:80,m:1.6}};
+const Q={basic:{n:'Basic',t:55,m:1},good:{n:'Good',t:68,m:1.25},high:{n:'High',t:80,m:1.6},exc:{n:'Exceptional',t:86,m:2.2}};
+const QUP={basic:'good',good:'high',high:'high',exc:'exc'};
 const TPL=[
  ['Colony restock',1,1,'basic',1],['Training cohort',1,2,'basic',1],['Methods workshop',1,1,'basic',1],
- ['Lab reference batch',1,1,'good',1],['Baseline colony check',1,2,'basic',2],['Behaviour study',1,2,'good',2],
- ['Small-cage study',2,2,'good',2],['Fitness assessment',2,2,'good',3],['QC reference set',1,1,'high',3],
- ['Flight-performance test',1,2,'high',3],['Partner evaluation',2,3,'good',4],['Contained cage trial',2,3,'high',4],
- ['Mating-performance study',2,3,'high',5],['Research collaboration',2,3,'high',5],['Large-cage study',3,4,'good',6]];
+ ['Lab reference batch',1,1,'good',1],['Baseline colony check',1,2,'basic',1],['Behaviour study',1,2,'good',2,1],
+ ['Small-cage study',2,2,'good',2,1],['Fitness assessment',2,2,'good',2,1],['QC reference set',1,1,'high',3],
+ ['Flight-performance test',1,2,'high',3,1],['Partner evaluation',2,3,'good',3],['Contained cage trial',2,3,'high',4,1],
+ ['Mating-performance study',2,3,'high',4,1],['Research collaboration',2,3,'high',5,2],['Large-cage study',3,4,'good',5,1],
+ ['Partner training programme',3,4,'good',6],['Multi-site study',3,5,'high',6,2],['Regional supply contract',4,6,'good',6,0,'contracts'],
+ ['Strain reference panel',2,3,'exc',5,2,'exceptional'],['Long-term colony study',3,5,'exc',7,3,'exceptional']];
 const PROGS=['Lakeside Research Consortium','Northern Vector Programme','Hills Health Partnership','River Basin Initiative',
  'Eastern Science Network','Central Field Study Group','Regional Training Alliance','Highland Insect Biology Unit'];
 const UP=[
- {id:'rack',n:'Improved larval racks',d:'+1 Larval slot per level',c:[500,900,1500],st:2,upk:15},
- {id:'cage',n:'Extra cage units',d:'+1 Adult slot per level',c:[600,1100,1800],st:3,upk:15},
- {id:'bench',n:'Extra QC bench',d:'+1 QC Lab slot per level',c:[700,1400],st:4,upk:20},
- {id:'hslot',n:'Second hatch tray',d:'+1 Hatchery slot per level',c:[400,800],st:1,upk:10},
- {id:'hatch',n:'Rapid hatch unit',d:'Hatchery 30% faster per level',c:[450,900],st:1,upk:10},
- {id:'pack',n:'Packing station',d:'Dispatch 50% faster and +1 slot',c:[550],st:5,upk:15},
- {id:'gen',n:'Backup generator',d:'Power cuts no longer stop the facility',c:[900],st:-1,upk:20},
- {id:'temp',n:'Temperature monitoring',d:'Excursions do less harm. +3 starting batch quality',c:[650],st:-1,upk:10},
- {id:'alarm',n:'Equipment alarms',d:'All rooms wear 30% slower',c:[800],st:-1,upk:15},
- {id:'conv',n:'Auto-transfer: Hatchery to Larval',d:'Ready hatch batches move on by themselves',c:[1200],st:1,upk:20,rep:[10]},
- {id:'autoqc',n:'Auto-transfer: QC to Dispatch',d:'Passed batches move on by themselves',c:[1000],st:4,upk:20,rep:[8]}];
+ {id:'hslot',n:'Extra hatch trays',d:'+1 Hatchery slot per level',c:[400,800,1600,3000],f:[1,2,3,5],st:1,upk:10},
+ {id:'hatch',n:'Rapid hatch unit',d:'Hatchery 30% faster per level',c:[450,900,2000],f:[1,2,4],st:1,upk:10},
+ {id:'rack',n:'Improved larval racks',d:'+1 Larval slot per level',c:[500,900,1500,2600,4200],f:[1,1,2,3,5],st:2,upk:15},
+ {id:'larvfast',n:'Precision rearing trays',d:'Larval room 15% faster per level',c:[1200,2400,4800],f:[3,4,6],st:2,upk:20},
+ {id:'cage',n:'Extra cage units',d:'+1 Adult slot per level',c:[600,1100,1800,3000,4800],f:[1,1,2,3,5],st:3,upk:15},
+ {id:'adultfast',n:'Climate-controlled cages',d:'Adult room 15% faster per level',c:[1400,2800,5600],f:[3,5,6],st:3,upk:20},
+ {id:'bench',n:'Extra QC bench',d:'+1 QC Lab slot per level',c:[700,1400,2800,5000],f:[1,2,4,6],st:4,upk:20},
+ {id:'qcfast',n:'Automated QC imaging',d:'QC Lab 20% faster per level',c:[1500,3000,6000],f:[3,5,7],st:4,upk:25},
+ {id:'pack',n:'Packing station',d:'Dispatch 50% faster and +1 slot per level',c:[550,1600,3500],f:[1,3,5],st:5,upk:15},
+ {id:'qstart',n:'Water purification',d:'+2 starting batch quality per level',c:[800,1600,3200],f:[2,3,5],st:-1,upk:15},
+ {id:'gen',n:'Backup generator',d:'Power cuts no longer stop the facility',c:[900],f:[1],st:-1,upk:20},
+ {id:'temp',n:'Temperature monitoring',d:'Excursions do less harm. +3 starting batch quality',c:[650],f:[1],st:-1,upk:10},
+ {id:'alarm',n:'Equipment alarms',d:'Rooms wear 30% slower (45% at level 2)',c:[800,2400],f:[1,4],st:-1,upk:15},
+ {id:'conv',n:'Auto-transfer: Hatchery to Larval',d:'Ready hatch batches move on by themselves',c:[1200],f:[2],st:-1,upk:20},
+ {id:'conv2',n:'Auto-transfer: Larval to Adult',d:'Ready pupae move on by themselves',c:[4000],f:[4],st:-1,upk:25},
+ {id:'conv3',n:'Auto-transfer: Adult to QC',d:'Ready adults move on by themselves',c:[5000],f:[5],st:-1,upk:25},
+ {id:'autoqc',n:'Auto-transfer: QC to Dispatch',d:'Passed batches move on by themselves',c:[1000],f:[2],st:-1,upk:20},
+ {id:'incauto',n:'Egg auto-loader',d:'Incoming eggs go into the Hatchery by themselves',c:[3500],f:[4],st:-1,upk:25}];
+const LEVELS=[
+ {n:'Field Insectary',u:[]},
+ {n:'Production Insectary',req:{rep:5,orders:8,cost:1200},u:['Plot expansion I','QC scientists','Staff Room and QA Office','Quality audits every 5 shifts']},
+ {n:'Expanded Facility',req:{rep:20,orders:35,staff:5,cost:4500},u:['Research Lab and the research tree','Room expansions up to size 2','Staff training to 4 stars']},
+ {n:'Production Campus',req:{rep:45,orders:100,nodes:3,cost:14000},u:['Plot expansion II','Central Stores','More automation','Bigger orders']},
+ {n:'Research Campus',req:{rep:90,orders:220,nodes:7,staff:10,cost:35000},u:['Facility manager','Engineering Workshop','Room expansions up to size 4','Staff training to 5 stars']},
+ {n:'Regional Centre',req:{rep:180,orders:500,nodes:11,audit:'B',cost:80000},u:['Plot expansion III','Regional contracts','Multi-site studies']},
+ {n:'Centre of Excellence',req:{rep:320,orders:900,nodes:15,staff:16,cost:160000},u:['Plot expansion IV','Top-tier equipment','Long-term colony studies']},
+ {n:'Continental Hub',req:{rep:520,orders:1450,nodes:19,audit:'A',cost:320000},u:['A second site in Ghana: coming in a future update','Endless mastery: demand keeps rising']}];
+const PLOTS=[{c:2500,f:2},{c:9000,f:4},{c:25000,f:6},{c:60000,f:7}];
+const BLD=[
+ {id:'staffroom',n:'Staff Room',d:'Staff tire 30% slower. +2 technician places',m:1,c:1500,f:2,upk:20},
+ {id:'qaoffice',n:'QA Office',d:'Audit scores +10. Breakdowns 10% less likely',m:1,c:2500,f:2,upk:25},
+ {id:'lab',n:'Research Lab',d:'Earns 🧬 every shift and lets you hire research scientists',m:2,c:4000,f:3,upk:40},
+ {id:'stores',n:'Central Stores',d:'No more supply shortages',m:1,c:3000,f:4,upk:25},
+ {id:'workshop',n:'Engineering Workshop',d:'Repairs and services 30% faster, paid services half price',m:2,c:6000,f:5,upk:40}];
+const RES=[
+ {id:'hatchmed',n:'Better hatching media',d:'Hatchery 15% faster',c:5,f:3},
+ {id:'tracking',n:'Batch tracking',d:'Ready batches wait 5s longer before losing quality',c:8,f:3},
+ {id:'trainprog',n:'Training programme',d:'Staff training 30% cheaper',c:8,f:3},
+ {id:'larvdiet',n:'Larval diet study',d:'Larval room 15% faster',c:10,f:3,pre:'hatchmed'},
+ {id:'cagedesign',n:'Cage design study',d:'Adult room 15% faster',c:10,f:3},
+ {id:'qprot',n:'Quality protocols',d:'+4 starting batch quality',c:12,f:4,pre:'tracking'},
+ {id:'predmaint',n:'Predictive maintenance',d:'Rooms wear 20% slower',c:12,f:4},
+ {id:'rapidqc',n:'Rapid QC assays',d:'QC Lab 25% faster',c:15,f:4},
+ {id:'wellbeing',n:'Staff wellbeing',d:'Staff tire 30% slower',c:14,f:4,pre:'trainprog'},
+ {id:'rushplan',n:'Rush planning',d:'Rush rewards +15%',c:12,f:4},
+ {id:'remote',n:'Remote monitoring',d:'2-star engineers service worn kit by themselves',c:15,f:4,pre:'predmaint'},
+ {id:'partners',n:'Partner relations',d:'All order rewards +10%',c:18,f:5},
+ {id:'deadlines',n:'Production scheduling',d:'Order deadlines 10% longer',c:18,f:5},
+ {id:'exceptional',n:'Fitness assessment research',d:'Unlocks Exceptional quality orders',c:25,f:5,pre:'qprot'},
+ {id:'grid',n:'Resilient power',d:'Power cuts last half as long',c:20,f:5},
+ {id:'contracts',n:'Contract office',d:'Unlocks regional supply contracts',c:30,f:6,pre:'partners'},
+ {id:'genomics',n:'Strain identity checks',d:'Exceptional orders pay 20% more',c:35,f:6,pre:'exceptional'},
+ {id:'modelling',n:'Population modelling',d:'+1 extra ★ for every High or Exceptional order',c:40,f:6},
+ {id:'mastery',n:'Insectary mastery',d:'Every room 10% faster',c:50,f:7,pre:'rapidqc'},
+ {id:'legacy',n:'Long-term research programme',d:'Research Lab earns twice as much 🧬',c:60,f:7,pre:'mastery'}];
+const ACH=[
+ {id:'first',n:'First delivery',d:'Deliver your first order',r:100,k:g=>g.tot.orders>=1},
+ {id:'o25',n:'Getting busy',d:'Deliver 25 orders',r:300,k:g=>g.tot.orders>=25},
+ {id:'o100',n:'Reliable supplier',d:'Deliver 100 orders',r:1000,k:g=>g.tot.orders>=100},
+ {id:'o250',n:'Production powerhouse',d:'Deliver 250 orders',r:3000,k:g=>g.tot.orders>=250},
+ {id:'o500',n:'Insectary legend',d:'Deliver 500 orders',r:6000,k:g=>g.tot.orders>=500},
+ {id:'o1000',n:'A thousand deliveries',d:'Deliver 1,000 orders',r:15000,k:g=>g.tot.orders>=1000},
+ {id:'hero',n:'Hero delivery',d:'Deliver an urgent order on time',r:200,k:g=>g.tot.hero>=1},
+ {id:'hero10',n:'Calm under pressure',d:'Deliver 10 urgent orders on time',r:1500,k:g=>g.tot.hero>=10},
+ {id:'streak10',n:'Production streak',d:'Reach a streak of 10 on-time orders',r:800,k:g=>g.best.streak>=10},
+ {id:'streak25',n:'Unstoppable',d:'Reach a streak of 25 on-time orders',r:3000,k:g=>g.best.streak>=25},
+ {id:'perfect',n:'Right first time',d:'A shift with 6+ orders and no late, cancelled or failed batches',r:1000,k:g=>g.best.perfect>=1},
+ {id:'svc',n:'Preventive maintenance',d:'Service equipment 25 times',r:600,k:g=>g.tot.svc>=25},
+ {id:'auditA',n:'Audit ready',d:'Get an A in a quality audit',r:1500,k:g=>g.audits.includes('A')},
+ {id:'team10',n:'Dream team',d:'Have 10 people on your team',r:1500,k:g=>g.staff.length>=10},
+ {id:'star5',n:'Insectary specialist',d:'Train someone to 5 stars',r:2000,k:g=>g.staff.some(s=>s.skill>=5)},
+ {id:'res5',n:'Curious minds',d:'Complete 5 research projects',r:1200,k:g=>Object.keys(g.res).length>=5},
+ {id:'res15',n:'Research powerhouse',d:'Complete 15 research projects',r:6000,k:g=>Object.keys(g.res).length>=15},
+ {id:'exc',n:'Exceptional work',d:'Deliver an Exceptional quality order',r:2500,k:g=>g.tot.exc>=1},
+ {id:'fl3',n:'Growing up',d:'Reach facility level 3',r:1000,k:g=>g.fl>=3},
+ {id:'fl5',n:'Research campus',d:'Reach facility level 5',r:5000,k:g=>g.fl>=5},
+ {id:'fl8',n:'Continental hub',d:'Reach facility level 8',r:30000,k:g=>g.fl>=8},
+ {id:'rich',n:'Well funded',d:'Hold ◈50,000 at once',r:2000,k:g=>g.credits>=50000}];
 const NAMES=['Ruth','Moses','Brenda','Isaac','Sarah','Patrick','Esther','Daniel','Florence','Ivan','Harriet','Samuel','Mercy','Ronald','Juliet','Peter','Agnes','Denis','Lydia','Paul'];
-const TTL={t:['','Trainee technician','Insectary technician','Senior technician','Lead technician','Insectary specialist'],e:['','Junior engineer','Facility engineer','Senior engineer','Lead engineer','Chief engineer']};
-const TRAIN=[0,300,550,900,1400];const TRAIN_REP=[0,0,0,0,10,20];
-const MAXT=6,MAXE=2;
+const TTL={t:['','Trainee technician','Insectary technician','Senior technician','Lead technician','Insectary specialist'],e:['','Junior engineer','Facility engineer','Senior engineer','Lead engineer','Chief engineer'],
+ q:['','Junior QC analyst','QC analyst','QC scientist','Senior QC scientist','Head of QC'],r:['','Research assistant','Research officer','Research scientist','Senior research scientist','Principal investigator'],
+ m:['','Shift supervisor','Facility manager','Senior facility manager','Operations lead','Director of operations']};
+const ROLE={t:'Technician',e:'Engineer',q:'QC scientist',r:'Research scientist',m:'Facility manager'};
+const TRAIN=[0,300,600,1100,1900];const TRAIN_REP=[0,0,0,0,10,25];
+
 
 /* ---------- state ---------- */
 const KEY='mm_save_v2',OPT_KEY='mm_opts_v1';
@@ -410,14 +496,14 @@ let OPT={sfx:true,mus:true,vib:true};
 try{Object.assign(OPT,JSON.parse(localStorage.getItem(OPT_KEY)||'{}'))}catch(e){}
 function saveOpt(){try{localStorage.setItem(OPT_KEY,JSON.stringify(OPT))}catch(e){}}
 function newGame(){
-  const g={v:2,credits:800,rep:0,shift:1,up:{},orders:[],batches:[],uid:1,streak:0,tut:true,t:0,
+  return {v:3,credits:800,rep:0,shift:1,up:{},orders:[],batches:[],uid:1,streak:0,tut:true,t:0,
     rooms:ST.map(()=>({cond:100,fault:false,quick:0})),
     staff:[{id:'t1',name:'Amina',role:'t',room:-1,fat:0,skill:2},{id:'t2',name:'Joseph',role:'t',room:-1,fat:0,skill:1},{id:'e1',name:'Grace',role:'e',room:-1,fat:0,skill:2}],
-    cands:[],tot:{orders:0,late:0,earned:0}};
-  return g;
+    cands:[],tot:{orders:0,late:0,earned:0,hero:0,svc:0,exc:0,fails:0,shifts:0},best:{streak:0,perfect:0},
+    fl:1,sci:0,mast:0,opt:0,res:{},size:[0,0,0,0,0,0],plot:0,bld:{},ach:{},audits:[],win:[]};
 }
 let G=null;
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===2){const d=newGame();for(const k in d)if(s[k]===undefined)s[k]=d[k];return s}}catch(e){}return null}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&(s.v===2||s.v===3)){const d=newGame();for(const k in d)if(s[k]===undefined)s[k]=d[k];for(const k of ['tot','best'])for(const j in d[k])if(s[k][j]===undefined)s[k][j]=d[k][j];s.v=3;return s}}catch(e){}return null}
 function save(){if(!G)return;G.t=(state==='play'||state==='paused')&&R&&!R.tutOn?R.t:0;try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
 let R;
 function newRun(){R={t:0,offers:[],nextOffer:4,evtQ:[],evt:null,power:0,excur:0,rush:0,rushWarn:-1,zone:0,ration:0,
@@ -427,23 +513,55 @@ let state='menu',speed=1;
 
 /* ---------- derived ---------- */
 const lv=id=>G.up[id]||0;
-function slots(i){return ST[i].slots+(i===1?lv('hslot'):i===2?lv('rack'):i===3?lv('cage'):i===4?lv('bench'):i===5?lv('pack'):0)}
+const rs=id=>!!(G.res&&G.res[id]);
+const hasB=id=>!!(G.bld&&G.bld[id]);
+function slots(i){return ST[i].slots+(i===1?lv('hslot'):i===2?lv('rack'):i===3?lv('cage'):i===4?lv('bench'):i===5?lv('pack'):0)+(G.size[i]||0)}
 function count(i){let n=0;for(const b of G.batches)if(b.st===i)n++;return n}
 function techAt(i){return G.staff.find(s=>s.role==='t'&&s.room===i)}
+function qcAt(){return G.staff.find(s=>s.role==='q'&&s.room===4)}
+const mgr=()=>G.staff.find(s=>s.role==='m');
 const tired=s=>s.fat>80&&s.skill<4;
 const techMul=s=>tired(s)?1.1:1.2+0.1*s.skill;
-const wage=s=>(s.role==='e'?45:30)+15*s.skill;
-const engTime=(s,base)=>base*(1.25-0.15*s.skill);
-function speedMul(i){let m=1;const t=techAt(i);if(t)m*=techMul(t);
-  if(i===1)m*=1+0.3*lv('hatch');if(i===5&&lv('pack'))m*=1.5;if(R&&R.zone>0)m*=1.15;if(G.rooms[i].cond<30)m*=0.8;return m}
+const WAGE={t:[30,15],e:[45,15],q:[40,18],r:[45,20],m:[120,40]};
+const wage=s=>WAGE[s.role][0]+WAGE[s.role][1]*s.skill;
+const engTime=(s,base)=>base*(1.25-0.15*s.skill)*(hasB('workshop')?0.7:1);
+function baseMul(i){let m=1;
+  if(i===1)m*=(1+0.3*lv('hatch'))*(rs('hatchmed')?1.15:1);
+  if(i===2)m*=(1+0.15*lv('larvfast'))*(rs('larvdiet')?1.15:1);
+  if(i===3)m*=(1+0.15*lv('adultfast'))*(rs('cagedesign')?1.15:1);
+  if(i===4)m*=(1+0.2*lv('qcfast'))*(rs('rapidqc')?1.25:1);
+  if(i===5)m*=1+0.5*lv('pack');
+  if(rs('mastery'))m*=1.1;m*=1+0.03*(G.mast||0);return m}
+function speedMul(i){let m=baseMul(i);const t=techAt(i);if(t)m*=techMul(t);
+  if(i===4){const q=qcAt();if(q)m*=1.2+0.1*q.skill}
+  if(R&&R.zone>0)m*=1.15;if(G.rooms[i].cond<30)m*=0.8;return m}
 function stageTime(i){return ST[i].time/speedMul(i)}
 function roomOn(i){return !G.rooms[i].fault&&R.power<=0&&R.svc[i]<=0&&!R.jobs[i]}
 function order(id){return G.orders.find(o=>o.id===id)}
 const strainOf=o=>STRAINS[o?o.strain:0];
-function estimate(n){let s=0,mx=0;for(let i=1;i<=5;i++){const t=ST[i].time/(i===1?1+0.3*lv('hatch'):i===5&&lv('pack')?1.5:1);s+=t+2;mx=Math.max(mx,t/slots(i))}return s+(n-1)*mx}
+function estimate(n){let s=0,mx=0;for(let i=1;i<=5;i++){const t=ST[i].time/baseMul(i);s+=t+2;mx=Math.max(mx,t/slots(i))}return s+(n-1)*mx}
+function totalSlots(){let n=0;for(let i=1;i<=5;i++)n+=slots(i);return n}
 function busy(){return G.batches.length>=3}
 function atCapacity(){for(let i=1;i<=5;i++)if(count(i)>=slots(i))return true;return count(0)>=3}
 function pickStrain(){const used=new Set([...G.orders.map(o=>o.strain),...(R?R.offers.map(o=>o.strain):[])]);const free=STRAINS.map((_,i)=>i).filter(i=>!used.has(i));return free.length?pick(free):rint(0,STRAINS.length-1)}
+// site and team limits
+const modulesTotal=()=>8+4*G.plot;
+function modulesUsed(){let m=0;for(let i=1;i<=5;i++)m+=1+(G.size[i]||0);for(const b of BLD)if(hasB(b.id))m+=b.m;return m}
+const maxSize=()=>[0,1,1,2,2,4,4,4,4][G.fl];
+function cap(role){const f=G.fl;return role==='t'?Math.min(12,3+f+(hasB('staffroom')?2:0)):role==='e'?Math.min(5,1+Math.floor(f/2)):role==='q'?(f>=2?Math.min(3,1+Math.floor((f-2)/2)):0):role==='r'?(hasB('lab')?Math.min(4,1+Math.floor((f-3)/2)):0):role==='m'?(f>=5?1:0):0}
+const maxSkill=()=>G.fl>=5?5:G.fl>=3?4:3;
+const rewardMul=()=>(1+0.09*(G.fl-1))*(1+0.004*Math.min(G.shift,100))*(rs('partners')?1.1:1)*(1+0.03*(G.opt||0));
+const mastCost=()=>Math.round(25000*Math.pow(1.35,G.mast||0)/100)*100;const optCost=()=>Math.round(40*Math.pow(1.3,G.opt||0));
+const fatigueMul=()=>(hasB('staffroom')?0.7:1)*(rs('wellbeing')?0.7:1);
+const wearMul=()=>(lv('alarm')>=2?0.55:lv('alarm')?0.7:1)*(rs('predmaint')?0.8:1);
+function levelReq(l){const L=LEVELS[l-1];if(!L||!L.req)return null;const q=L.req;const out=[];
+  out.push({t:`★ ${q.rep} reputation`,ok:G.rep>=q.rep,cur:G.rep});
+  out.push({t:`${q.orders} orders delivered`,ok:G.tot.orders>=q.orders,cur:G.tot.orders});
+  if(q.staff)out.push({t:`Team of ${q.staff}`,ok:G.staff.length>=q.staff,cur:G.staff.length});
+  if(q.nodes)out.push({t:`${q.nodes} research projects`,ok:Object.keys(G.res).length>=q.nodes,cur:Object.keys(G.res).length});
+  if(q.audit)out.push({t:`Latest audit grade ${q.audit} or better`,ok:G.audits.length>0&&'ABCD'.indexOf(G.audits[G.audits.length-1])<='ABCD'.indexOf(q.audit),cur:G.audits[G.audits.length-1]||'none'});
+  out.push({t:`◈${fmt(q.cost)}`,ok:G.credits>=q.cost,cost:q.cost});return out}
+const levelReady=()=>{const r=levelReq(G.fl+1);return r&&r.every(x=>x.ok)};
 
 /* ---------- audio ---------- */
 let AC=null,master=null,musG=null;
@@ -467,7 +585,7 @@ function vib(p){if(!OPT.vib)return;try{if(window.AndroidBridge&&AndroidBridge.vi
 /* ---------- fx ---------- */
 const fx=$('#fx'),cx=fx.getContext('2d');let FW=0,FH=0,DPR=1;
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);FW=innerWidth;FH=innerHeight;fx.width=FW*DPR;fx.height=FH*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}
-function sizeTokens(){const r=document.getElementById('room1');if(!r)return;const w=r.clientWidth-12,h=r.clientHeight-100;const tk=Math.round(clamp(Math.min(w/2-5,h/3-6),28,54));document.documentElement.style.setProperty('--tk',tk+'px')}
+function sizeTokens(){const r=document.getElementById('room1');if(!r||!G)return;const w=r.clientWidth-12,h=r.clientHeight-100;let n=3;for(let i=1;i<=5;i++)n=Math.max(n,slots(i));let best=24;for(const c of [2,3]){const rows=Math.ceil(n/c);const tk=Math.min((w-(c-1)*5)/c,(h-(rows-1)*5)/rows);best=Math.max(best,tk)}document.documentElement.style.setProperty('--tk',Math.round(clamp(best,22,54))+'px')}
 addEventListener('resize',()=>{resize();sizeTokens()});resize();
 const parts=[],floats=[];
 function centerOf(el){if(!el)return{x:FW/2,y:FH/2};const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}}
@@ -485,12 +603,15 @@ function drawFx(dt){cx.clearRect(0,0,FW,FH);
 function toast(msg,cls=''){const bn=$('#banner');while(bn.children.length>=3)bn.lastChild.remove();const d=document.createElement('div');d.className='toast '+cls;d.textContent=msg;bn.insertBefore(d,bn.firstChild);setTimeout(()=>d.remove(),2700)}
 
 /* ---------- events ---------- */
-function scheduleShift(){const s=G.shift;
+function scheduleShift(){const s=G.shift,f=G.fl;
   if(s>=2)R.sched.push({t:rnd(45,140),k:'excursion'});
   if(s>=3&&Math.random()<0.6)R.sched.push({t:rnd(30,150),k:'power'});
   if(s>=3&&Math.random()<0.45)R.sched.push({t:rnd(30,150),k:'absence'});
-  if(s>=4&&Math.random()<0.4)R.sched.push({t:rnd(40,150),k:'consumable'});
-  if(s>=2)R.rushWarn=s===2?85:rnd(60,100);}
+  if(s>=4&&!hasB('stores')&&Math.random()<0.4)R.sched.push({t:rnd(40,150),k:'consumable'});
+  if(f>=3&&Math.random()<0.35+0.05*f)R.sched.push({t:rnd(40,150),k:'recall'});
+  if(f>=4&&Math.random()<0.3+0.05*f)R.sched.push({t:rnd(40,150),k:'contamination'});
+  if(s>=2)R.rushWarn=s===2?85:rnd(60,100);
+  if(f>=5&&Math.random()<0.5)R.rush2=rnd(125,140);}
 const freeEng=()=>G.staff.find(x=>x.role==='e'&&x.room<0&&!R.away[x.id]);
 function fireEvent(k){
   if(k==='excursion'){const strong=!lv('temp');
@@ -500,13 +621,17 @@ function fireEvent(k){
           {l:'Ride it out',s:strong?'Quality drops for 25s':'Small drop for 25s',fn:()=>{R.excur=25}}],def:2});
   }else if(k==='power'){
     if(lv('gen')){toast('Power cut! Backup generator took over','gold');return}
-    vib([80,60,80]);R.power=10;
+    vib([80,60,80]);R.power=rs('grid')?5:10;
     pushEvt({title:'Power cut',text:'Mains power is down. Every room has stopped.',ch:[{l:'Rent a generator',s:'◈200, back on now',fn:()=>{if(!spend(200))return false;R.power=0;toast('Generator running')}},{l:'Wait it out',s:'About 10 seconds',fn:()=>{}}],def:1});
   }else if(k==='absence'){
     const ts=G.staff.filter(s=>s.role==='t'&&!R.away[s.id]);if(!ts.length)return;const t=pick(ts);
     pushEvt({title:'Staff absence',text:`${t.name} has had to leave for a family matter.`,ch:[{l:'Overtime cover',s:'◈80, no gap',fn:()=>{if(!spend(80))return false;toast('Cover arranged')}},{l:'Manage without',s:`${t.name} away 40s`,fn:()=>{R.away[t.id]=40;t.room=-1}}],def:1});
   }else if(k==='consumable'){
     pushEvt({title:'Supply shortage',text:'Larval food is running low in the Larval room.',ch:[{l:'Express delivery',s:'◈150',fn:()=>{if(!spend(150))return false;toast('Supplies delivered')}},{l:'Ration supplies',s:'Larval room 40% slower for 30s',fn:()=>{R.ration=30}}],def:1});
+  }else if(k==='recall'){const i=rint(1,5);const c=Math.round(150+60*G.fl);
+    pushEvt({title:'Equipment recall',text:`The maker has recalled a part used in the ${ST[i].name}. It must be swapped before it fails.`,ch:[{l:'Swap it now',s:`◈${c}, room pauses 4s`,fn:()=>{if(!spend(c))return false;R.svc[i]=4;toast('Part swapped')}},{l:'Send engineer',s:'Free, takes an engineer',ok:()=>!!freeEng(),fn:()=>{const e=freeEng();e.room=i;const t=engTime(e,6);R.jobs[i]={k:'service',t,tot:t,who:e.id}}},{l:'Risk it',s:'Condition drops to 35',fn:()=>{G.rooms[i].cond=Math.min(G.rooms[i].cond,35)}}],def:2});
+  }else if(k==='contamination'){const c=Math.round(200+80*G.fl);
+    pushEvt({title:'Cage contamination',text:'Mould has been spotted in the Adult room. Adults there lose quality until it is cleaned.',ch:[{l:'Deep clean',s:`◈${c}, room pauses 6s`,fn:()=>{if(!spend(c))return false;R.svc[3]=6;R.contam=0;toast('Adult room cleaned')}},{l:'Ride it out',s:'Quality drops for 30s',fn:()=>{R.contam=30}}],def:1});
   }}
 function pushEvt(e){e.time=12;e.tot=12;if(R.evt)R.evtQ.push(e);else{R.evt=e;sfx('alarm');vib([60,40,60]);renderEvt()}}
 function resolveEvt(idx){const e=R.evt;if(!e)return;const c=e.ch[idx];if(c.ok&&!c.ok()){floatText($('#evt'),'Not available','#D64533');return}
@@ -516,33 +641,37 @@ function spend(n){if(G.credits<n){sfx('full');return false}G.credits-=n;return t
 
 /* ---------- orders ---------- */
 function spawnOffer(force){
-  const s=G.shift;const pool=TPL.filter(t=>t[4]<=s);let t=force?TPL[0]:pick(pool);
-  const urg=!force&&s>=2&&busy()&&Math.random()<(R.rush>0?0.3:0.13);
-  let n=force?1:rint(t[1],t[2]);if(s>=5&&Math.random()<Math.min(.5,.1*(s-4)))n++;
-  const q=t[3];const E=estimate(n);
-  let slack=urg?1.3:{basic:2.1,good:1.9,high:1.8}[q];if(s===1)slack*=1.25;
+  const s=G.shift,f=G.fl;const pool=TPL.filter(t=>t[4]<=f&&(!t[6]||rs(t[6])));let t=force?TPL[0]:pick(pool);
+  const urg=!force&&s>=2&&busy()&&Math.random()<(R.rush>0?0.3:0.12+0.01*f);
+  let n=force?1:rint(t[1],t[2]);if(!force&&Math.random()<Math.min(.6,.08*(f-1)+.01*s))n++;
+  let q=t[3];if(!force&&Math.random()<Math.min(.45,0.07*(f-1)))q=QUP[q];if(q==='high'&&rs('exceptional')&&Math.random()<0.12)q='exc';
+  const E=estimate(n);
+  let slack=urg?1.3:{basic:2.1,good:1.9,high:1.8,exc:1.75}[q];if(s===1)slack*=1.25;slack*=Math.max(0.8,1-0.025*(f-1))*(rs('deadlines')?1.1:1);
   const dl=Math.round(E*slack);
-  const rew=r10(130*n*Q[q].m*(urg?2.2:1)*(1+0.07*(s-1))*(R.rush>0?1.25:1));
-  const of={id:G.uid++,strain:force?0:pickStrain(),name:t[0],prog:pick(PROGS),n,q,dl,rew,rep:(q==='high'||urg)?2:1,urg,win:force?9999:urg?12:(s===1?35:20)};of.wt=of.win;
+  const big=t[6]==='contracts'?1.3:1;
+  const rew=r10(130*n*Q[q].m*(urg?2.2:1)*rewardMul()*big*(q==='exc'&&rs('genomics')?1.2:1)*(R.rush>0?(rs('rushplan')?1.4:1.25):1));
+  const sci=(t[5]||0)*n+(q==='high'?1:q==='exc'?3:0);
+  const of={id:G.uid++,strain:force?0:pickStrain(),name:t[0],prog:pick(PROGS),n,q,dl,rew,sci,rep:(q==='high'||q==='exc'||urg)?2:1,urg,win:force?9999:urg?12:(s===1?35:20)};of.wt=of.win;
   R.offers.push(of);sfx(urg?'urgent':'offer');if(urg)vib(40);
 }
 function accept(id){const i=R.offers.findIndex(o=>o.id===id);if(i<0)return;const of=R.offers.splice(i,1)[0];
-  const o={id:of.id,strain:of.strain,name:of.name,prog:of.prog,n:of.n,done:0,q:of.q,qt:Q[of.q].t,dl:of.dl,tl:of.dl,rew:of.rew,rep:of.rep,urg:of.urg};
+  const o={id:of.id,strain:of.strain,name:of.name,prog:of.prog,n:of.n,done:0,q:of.q,qt:Q[of.q].t,dl:of.dl,tl:of.dl,rew:of.rew,rep:of.rep,urg:of.urg,sci:of.sci||0};
   o.col=STRAINS[o.strain].col;
   G.orders.push(o);for(let k=0;k<of.n;k++)G.batches.push(mkBatch(o));sfx('accept')}
-function mkBatch(o){return{id:G.uid++,o:o.id,st:0,prog:0,q:clamp(90+(lv('temp')?3:0)+rnd(-3,3),0,100),state:'wait',wait:0}}
+function mkBatch(o){return{id:G.uid++,o:o.id,st:0,prog:0,q:clamp(90+(lv('temp')?3:0)+2*lv('qstart')+(rs('qprot')?4:0)+rnd(-3,3),0,100),state:'wait',wait:0}}
 function decline(id){const i=R.offers.findIndex(o=>o.id===id);if(i<0)return;R.offers.splice(i,1);sfx('decline');
   if(atCapacity())floatText($('#offers'),'At capacity: good call','#3E9A4B',16)}
 function completeOrder(o,where){
   const late=o.tl<0;const pay=late?Math.round(o.rew*0.5/10)*10:o.rew;G.credits+=pay;R.stats.earned+=pay;G.tot.earned+=pay;G.tot.orders++;R.stats.done++;
   const sn=STRAINS[o.strain].n;
   if(late){R.stats.late++;G.tot.late++;G.streak=0;toast(`${sn} order delivered late: ◈${pay}`,'red')}
-  else{G.rep+=o.rep;G.streak++;toast(o.urg?`HERO DELIVERY! ◈${fmt(pay)}`:`${sn} order complete! ◈${fmt(pay)}`,'gold');
+  else{G.rep+=o.rep+(rs('modelling')&&(o.q==='high'||o.q==='exc')?1:0);G.streak++;G.best.streak=Math.max(G.best.streak,G.streak);if(o.urg)G.tot.hero++;if(o.q==='exc')G.tot.exc++;toast(o.urg?`HERO DELIVERY! ◈${fmt(pay)}`:`${sn} order complete! ◈${fmt(pay)}`,'gold');
     if(G.streak%3===0){R.zone=30;sfx('zone');toast('In the Zone: +15% speed','gold')}
     if(G.streak%5===0){G.credits+=100;toast('Production streak bonus ◈100','gold')}}
-  sfx('coin');vib(30);coins(where,Math.min(16,6+Math.round(pay/100)));floatText(where,`+◈${fmt(pay)}`,'#404A29',22);
-  G.orders=G.orders.filter(x=>x!==o)}
-function cancelOrder(o){G.batches=G.batches.filter(b=>b.o!==o.id);G.orders=G.orders.filter(x=>x!==o);R.stats.cancel++;G.rep=Math.max(0,G.rep-2);G.streak=0;sfx('bad');vib([100,50,100]);toast(`${STRAINS[o.strain].n} order cancelled: deadline badly missed. ★ -2`,'red')}
+  if(o.sci){G.sci+=o.sci;R.stats.sci=(R.stats.sci||0)+o.sci}
+  sfx('coin');vib(30);coins(where,Math.min(16,6+Math.round(pay/100)));floatText(where,`+◈${fmt(pay)}${o.sci&&G.fl>=3?'  +'+o.sci+'🧬':''}`,'#404A29',22);
+  G.orders=G.orders.filter(x=>x!==o);checkAch()}
+function cancelOrder(o){G.batches=G.batches.filter(b=>b.o!==o.id);G.orders=G.orders.filter(x=>x!==o);R.stats.cancel++;G.rep=Math.max(0,G.rep-(2+Math.floor(G.fl/2)));G.streak=0;sfx('bad');vib([100,50,100]);toast(`${STRAINS[o.strain].n} order cancelled: deadline badly missed. ★ -${2+Math.floor(G.fl/2)}`,'red')}
 
 /* ---------- batches ---------- */
 function tokEl(id){return document.querySelector(`[data-b="${id}"]`)}
@@ -555,10 +684,11 @@ function moveOn(b,el,manual){const nx=b.st+1;if(nx>5)return false;
   b.st=nx;b.prog=0;b.state='work';b.wait=0;if(manual)sfx('move');return true}
 function shake(el){if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
 function finishStage(b){const i=b.st,rm=G.rooms[i];
-  if(!R.tutOn){rm.cond=Math.max(0,rm.cond-ST[i].wear*(lv('alarm')?0.7:1));
-    if(rm.cond<55&&!rm.fault){const p=((55-rm.cond)/55)*0.55+rm.quick*0.1;if(Math.random()<p){rm.fault=true;sfx('alarm');vib([120,60,120]);toast(`${ST[i].name} fault! Production stopped`,'red');R.stats.faults++}}}
+  if(!R.tutOn){rm.cond=Math.max(0,rm.cond-ST[i].wear*wearMul()*(1+0.1*(G.size[i]||0)));
+    if(rm.cond<55&&!rm.fault){const p=(((55-rm.cond)/55)*0.55+rm.quick*0.1)*(hasB('qaoffice')?0.9:1);if(Math.random()<p){rm.fault=true;sfx('alarm');vib([120,60,120]);toast(`${ST[i].name} fault! Production stopped`,'red');R.stats.faults++}}}
   const el=tokEl(b.id);
-  if(i===4){const o=order(b.o);if(o&&b.q<o.qt){R.stats.fail++;G.streak=0;sfx('fail');vib([60,40,60]);floatText(el,`QC FAIL ${Math.round(b.q)}/${o.qt}`,'#D64533',17);burst(centerOf(el),'#D64533');
+  if(i===4){const o=order(b.o);const qs=qcAt();if(o&&b.q<o.qt&&qs&&b.q>=o.qt-(1+qs.skill)*1.5){floatText(el,`Re-test passed (${qs.name})`,'#7A5CC7',15);b.q=o.qt}
+    if(o&&b.q<o.qt){R.stats.fail++;G.tot.fails++;G.streak=0;sfx('fail');vib([60,40,60]);floatText(el,`QC FAIL ${Math.round(b.q)}/${o.qt}`,'#D64533',17);burst(centerOf(el),'#D64533');
       G.batches=G.batches.filter(x=>x!==b);G.batches.push(mkBatch(o));toast(`${STRAINS[o.strain].n} batch failed QC. New eggs started.`,'red');return}
     sfx('pass');floatText(el,`PASS ${Math.round(b.q)}`,'#3E9A4B',17)}
   if(i===5){const o=order(b.o);G.batches=G.batches.filter(x=>x!==b);const p=centerOf(el);burst(p,'#C5B47E',10);if(o){o.done++;if(o.done>=o.n)completeOrder(o,p)}return}
@@ -572,6 +702,7 @@ function tapStaff(id){const s=G.staff.find(x=>x.id===id);if(!s)return;sfx('click
   if(s.room>=0){if(s.role==='e'&&R.jobs[s.room]){floatText(centerOf(staffEl(id)),'Busy','#6b6f5e',15);return}s.room=-1;R.sel=null;return}
   R.sel=R.sel===id?null:id}
 function tapRoom(i){if(!R.sel||i<1)return;const s=G.staff.find(x=>x.id===R.sel);R.sel=null;if(!s)return;const el=$('#room'+i);
+  if(s.role==='q'){if(i!==4){floatText(el,'QC scientists work in the QC Lab','#7A5CC7',14);return}const cur=qcAt();if(cur&&cur!==s)cur.room=-1;s.room=4;sfx('accept');return}
   if(s.role==='t'){const cur=techAt(i);if(cur&&cur!==s)cur.room=-1;s.room=i;sfx('accept');return}
   if(R.jobs[i]){floatText(el,'Already being fixed','#6b6f5e',15);return}
   const rm=G.rooms[i];let job=null;
@@ -579,11 +710,13 @@ function tapRoom(i){if(!R.sel||i<1)return;const s=G.staff.find(x=>x.id===R.sel);
   if(!job){floatText(el,'Nothing to fix','#6b6f5e',15);return}
   job.t=engTime(s,job.t);job.tot=job.t;job.who=s.id;s.room=i;R.jobs[i]=job;sfx('accept')}
 function roomAct(a,i){const rm=G.rooms[i];const el=$('#room'+i);
-  if(a==='svc'){if(!spend(60)){floatText(el,'Need ◈60','#D64533',15);return}R.svc[i]=3;sfx('fix')}
-  else if(a==='rep'){if(!spend(150)){floatText(el,'Need ◈150','#D64533',15);return}R.svc[i]=4;R.svcFix[i]=1;sfx('fix')}
+  if(a==='svc'){const c=svcCost(i);if(!spend(c)){floatText(el,`Need ◈${c}`,'#D64533',15);return}R.svc[i]=3*(hasB('workshop')?0.7:1);G.tot.svc++;sfx('fix')}
+  else if(a==='rep'){const c=repCost(i);if(!spend(c)){floatText(el,`Need ◈${c}`,'#D64533',15);return}R.svc[i]=4*(hasB('workshop')?0.7:1);R.svcFix[i]=1;sfx('fix')}
   else if(a==='qf'){if(!spend(50)){floatText(el,'Need ◈50','#D64533',15);return}rm.fault=false;rm.cond=45;rm.quick++;sfx('fix');floatText(el,'Quick fix: may recur','#E39B1B',14)}}
+const svcCost=i=>Math.round((60+15*(G.size[i]||0)+10*(G.fl-1))*(hasB('workshop')?0.5:1));
+const repCost=i=>Math.round(150+40*(G.size[i]||0)+25*(G.fl-1));
 function finishJob(i){const j=R.jobs[i];if(!j)return;const rm=G.rooms[i];
-  if(j.k==='repair'){rm.fault=false;rm.cond=85;rm.quick=0}else if(j.k==='service')rm.cond=100;else if(j.k==='excursion'){R.excur=0;rm.cond=Math.max(rm.cond,80)}
+  if(j.k==='repair'){rm.fault=false;rm.cond=85;rm.quick=0}else if(j.k==='service'){rm.cond=100;G.tot.svc++}else if(j.k==='excursion'){R.excur=0;rm.cond=Math.max(rm.cond,80)}
   const e=G.staff.find(x=>x.id===j.who);if(e)e.room=-1;delete R.jobs[i];return e}
 function finishSvc(i){if(R.svcFix[i]){G.rooms[i].fault=false;G.rooms[i].cond=85;delete R.svcFix[i]}else G.rooms[i].cond=100;R.svc[i]=0}
 
@@ -629,20 +762,22 @@ function update(dt){
   for(let k=R.sched.length-1;k>=0;k--)if(R.t>=R.sched[k].t){fireEvent(R.sched[k].k);R.sched.splice(k,1)}
   if(R.rushWarn>0&&R.t>=R.rushWarn){R.rushWarn=-1;toast('Regional programme starting in 10s: get ready!','gold');sfx('offer');R.rushStart=R.t+10}
   if(R.rushStart&&R.t>=R.rushStart){R.rushStart=0;R.rush=45;toast('RUSH! Orders +40%, rewards +25%','gold');sfx('zone');vib([50,30,50])}
+  if(R.rush2&&R.t>=R.rush2&&R.rush<=0){R.rush2=0;R.rush=30;toast('Second rush! Another programme needs batches','gold');sfx('zone')}
   if(R.rush>0){R.rush-=dt;if(R.rush<=0)toast('Rush over. Nice work.','gold')}
+  if(R.contam>0)R.contam-=dt;
   if(R.zone>0)R.zone-=dt;if(R.power>0)R.power-=dt;if(R.excur>0&&R.excur<900)R.excur-=dt;if(R.ration>0)R.ration-=dt;
   for(const k in R.away){R.away[k]-=dt;if(R.away[k]<=0){delete R.away[k];const s=G.staff.find(x=>x.id===k);if(s)toast(`${s.name} is back`)}}
   if(R.evt){R.evt.time-=dt;if(R.evt.time<=0){const e=R.evt;e.ch[e.def].fn();R.evt=R.evtQ.shift()||null;renderEvt()}}
   if(!R.tutOn){R.nextOffer-=dt;
-    if(R.nextOffer<=0&&R.offers.length<2&&R.t<SHIFT_LEN-12){spawnOffer();let cap=0;for(let i=1;i<=5;i++)cap+=slots(i);let base=Math.max(7,(24-2.2*(G.shift-1))/clamp(cap/9,1,1.8));if(R.rush>0)base*=0.6;
+    if(R.nextOffer<=0&&R.offers.length<2&&R.t<SHIFT_LEN-12){spawnOffer();const cp=totalSlots();let base=Math.max(6,(24-1.6*(G.fl-1)-0.12*Math.min(G.shift,50))/clamp(cp/9,1,2.6));if(R.rush>0)base*=0.6;
       if(G.batches.length<2)base*=0.5;else if(G.batches.length>9)base*=1.35;R.nextOffer=base*rnd(.8,1.2)}
     for(let k=R.offers.length-1;k>=0;k--){R.offers[k].wt-=dt;if(R.offers[k].wt<=0)R.offers.splice(k,1)}
     for(const o of [...G.orders]){o.tl-=dt;if(o.tl<-0.5*o.dl)cancelOrder(o)}}
   // staff
-  for(const s of G.staff){if(s.role!=='t')continue;const rate=Math.max(0.4,1.4-0.2*s.skill);
+  const fm=fatigueMul();for(const s of G.staff){if(s.role!=='t')continue;const rate=Math.max(0.4,1.4-0.2*s.skill)*fm;
     if(s.room>=0&&count(s.room)>0)s.fat=Math.min(100,s.fat+dt*rate);else if(s.room<0)s.fat=Math.max(0,s.fat-dt*4);else s.fat=Math.max(0,s.fat-dt*0.5)}
   // skilled engineers act by themselves
-  if(!R.tutOn)for(const e of G.staff){if(e.role!=='e'||e.room>=0||R.away[e.id]||e.skill<3)continue;
+  if(!R.tutOn)for(const e of G.staff){if(e.role!=='e'||e.room>=0||R.away[e.id]||e.skill<(rs('remote')?2:3))continue;
     for(let i=1;i<=5;i++){const rm=G.rooms[i];if(R.jobs[i]||R.svc[i]>0)continue;let job=null;
       if(rm.fault&&e.skill>=4)job={k:'repair',t:6};else if(!rm.fault&&rm.cond<=55)job={k:'service',t:4};
       if(job){job.t=engTime(e,job.t);job.tot=job.t;job.who=e.id;e.room=i;R.jobs[i]=job;floatText($('#room'+i),`${e.name} on it`,'#C46A1D',14);break}}}
@@ -654,14 +789,20 @@ function update(dt){
     if(b.state==='work'){if(roomOn(b.st)){let t=stageTime(b.st);if(b.st===2&&R.ration>0)t/=0.6;b.prog+=dt/t;if(b.prog>=1){b.prog=1;finishStage(b)}}
       else if(G.rooms[b.st].fault)b.q-=2*dt;
       if(b.st===2&&R.excur>0)b.q-=(lv('temp')?0.7:2)*dt;
+      if(b.st===3&&R.contam>0)b.q-=1.6*dt;
       if(G.rooms[b.st].cond<30)b.q-=0.4*dt}
     else{b.wait+=dt;const t=techAt(b.st);const careful=t&&t.skill>=3;
-      if(b.state==='ready'&&b.wait>5&&!careful&&!R.tutOn)b.q-=0.8*dt;
+      if(b.state==='ready'&&b.wait>(rs('tracking')?10:5)&&!careful&&!R.tutOn)b.q-=(0.8+0.05*(G.fl-1))*dt;
       const nx=b.st+1;if(nx<=5&&count(nx)>=slots(nx))R.stats.blocked[nx]+=dt}
     b.q=Math.max(0,b.q)}
   // automation: equipment and skilled staff
   for(const b of G.batches){if(b.state!=='ready')continue;const t=techAt(b.st);
-    if((b.st===1&&lv('conv'))||(b.st===4&&lv('autoqc'))||(t&&t.skill>=5&&!R.tutOn))moveOn(b,null,false)}
+    if((b.st===1&&lv('conv'))||(b.st===2&&lv('conv2'))||(b.st===3&&lv('conv3'))||(b.st===4&&lv('autoqc'))||(t&&t.skill>=5&&!R.tutOn))moveOn(b,null,false)}
+  if(lv('incauto')&&!R.tutOn)for(const b of G.batches)if(b.st===0&&!moveOn(b,null,false))break;
+  // facility manager
+  const M=mgr();if(M&&!R.tutOn){R.mgrT=(R.mgrT||0)-dt;if(R.mgrT<=0){R.mgrT=2.5;
+    const of=R.offers.find(o=>!o.urg);if(of&&G.batches.length+of.n<=totalSlots()*(0.45+0.06*M.skill)){accept(of.id);floatText($('#offers'),`${M.name} accepted an order`,'#404A29',14)}
+    for(const s of G.staff){if(s.role!=='t')continue;if(s.room>=0&&s.fat>85&&s.skill<4){s.last=s.room;s.room=-1}else if(s.room<0&&s.fat<15&&s.last>0&&!R.away[s.id]&&!techAt(s.last)){s.room=s.last}}}}
   if(!R.tutOn&&R.t>=SHIFT_LEN)endShift();
 }
 
@@ -701,10 +842,11 @@ function renderRooms(){
     d.cond.className='cond '+cc;d.cond.firstChild.style.width=Math.round(rm.cond)+'%';
     fillSlots(d,ord,Math.max(0,n-bs.length),0);
     let act='';const t=techAt(i);const job=R.jobs[i];
-    if(rm.fault&&!job&&!(R.svc[i]>0))act=`<button class="brep" data-act="rep:${i}">Repair ◈150</button><button class="bqf" data-act="qf:${i}">Quick ◈50</button>`;
+    if(rm.fault&&!job&&!(R.svc[i]>0))act=`<button class="brep" data-act="rep:${i}">Repair ◈${repCost(i)}</button><button class="bqf" data-act="qf:${i}">Quick ◈50</button>`;
     else if(job){const e=G.staff.find(x=>x.id===job.who);act=`<div class="stat w">🔧 ${e?e.name:''} ${Math.ceil(job.t)}s</div>`}
     else if(R.svc[i]>0)act=`<div class="stat w">🔧 ${Math.ceil(R.svc[i])}s</div>`;
-    else if(rm.cond<=55)act=`<button class="bsvc" data-act="svc:${i}">Service ◈60</button>`;
+    else if(rm.cond<=55)act=`<button class="bsvc" data-act="svc:${i}">Service ◈${svcCost(i)}</button>`;
+    const qq=i===4?qcAt():null;if(qq&&!rm.fault)act+=`<div class="avs"><div class="av q" data-s="${qq.id}">${qq.name[0]}</div></div>`;
     if(t&&!rm.fault)act+=`<div class="avs"><div class="av t${t.skill>=4?' s4':''}" data-s="${t.id}" style="--f:${Math.round(t.fat/5)*5};--fc:${t.fat>80?'#D64533':t.fat>50?'#E39B1B':'#3E9A4B'}"><i class="fat"></i>${t.name[0]}</div></div>`;
     if(!act)act=`<div class="stat">${Math.round(stageTime(i))}s per batch</div>`;
     const warn=i===2&&R.excur>0?' 🌡️':'';
@@ -728,9 +870,9 @@ function renderOrders(){
   setH('offCount',R.offers.length?R.offers.length:'');setH('actCount',G.orders.length?G.orders.length:'');
 }
 function renderStaff(){
-  setH('staff',G.staff.map(s=>{const away=R.away[s.id];const busy=s.room>=0;
-   const where=away?`Away ${Math.ceil(away)}s`:busy?(s.role==='e'?'Working':ST[s.room].short):(s.role==='e'?'Engineer':'Free');
-   return `<div class="sp${R.sel===s.id?' sel':''}${away||busy?' busy':''}" data-s="${s.id}"><div class="av ${s.role}${s.skill>=4?' s4':''}" style="--f:${Math.round(s.fat/5)*5};--fc:${s.fat>80?'#D64533':s.fat>50?'#E39B1B':'#3E9A4B'}">${s.role==='t'?'<i class="fat"></i>':''}${s.name[0]}</div><div><div class="nm">${s.name}</div><div class="rl"><span class="stars">${'★'.repeat(s.skill)}</span> ${where}</div></div></div>`}).join(''));
+  const many=G.staff.length>8;setH('staff',G.staff.filter(s=>s.role==='t'||s.role==='e'||s.role==='q').map(s=>{const away=R.away[s.id];const busy=s.room>=0;
+   const where=away?`Away ${Math.ceil(away)}s`:busy?(s.role==='e'?'Working':ST[s.room].short):(s.role==='e'?'Engineer':s.role==='q'?'QC':'Free');
+   return `<div class="sp${R.sel===s.id?' sel':''}${away||busy?' busy':''}" data-s="${s.id}"><div class="av ${s.role}${s.skill>=4?' s4':''}" style="--f:${Math.round(s.fat/5)*5};--fc:${s.fat>80?'#D64533':s.fat>50?'#E39B1B':'#3E9A4B'}">${s.role==='t'?'<i class="fat"></i>':''}${s.name[0]}</div>${many?'':`<div><div class="nm">${s.name}</div><div class="rl"><span class="stars">${'★'.repeat(s.skill)}</span> ${where}</div></div>`}</div>`}).join(''));
 }
 function bottleneckNow(){let best=-1,bv=0;for(let i=1;i<=5;i++){const waiting=G.batches.filter(b=>(b.state==='ready'||b.state==='wait')&&b.st===i-1).length;if(count(i)>=slots(i)&&waiting>=2&&waiting>bv){bv=waiting;best=i}}return best}
 function hintText(){
@@ -740,13 +882,14 @@ function hintText(){
   for(let i=1;i<=5;i++)if(G.rooms[i].cond<=55&&!R.jobs[i]&&!(R.svc[i]>0))return`${ST[i].name} needs servicing. Ignore it and it may break.`;
   const bn=bottleneckNow();if(bn>0)return`⚠ ${ST[bn].name} is full and batches are queuing: it is your bottleneck.`;
   if(R.rush>0)return`RUSH: ${Math.ceil(R.rush)}s left. Orders pay 25% more.`;
-  const goal=goalFor(G.shift);return`Shift ${G.shift} goal: deliver ${goal} orders (${R.stats.done}/${goal}). Bonus ◈${goalBonus()}.`}
-const goalFor=s=>Math.min(12,2+s);const goalBonus=()=>150*G.shift;
+  if(levelReady())return`★ Your facility is ready for level ${G.fl+1}. Upgrade it between shifts.`;
+  const goal=goalFor(G.shift);return`Shift ${G.shift} goal: deliver ${goal} orders (${R.stats.done}/${goal}). Bonus ◈${fmt(goalBonus())}.`}
+const goalFor=s=>Math.min(18,2+Math.ceil(G.fl*1.5)+Math.floor(s/6));const goalBonus=()=>120*G.fl+10*G.shift;
 function renderHUD(){
-  setH('hCred','◈ <span>'+fmt(G.credits)+'</span>');setH('hRep','<b>★</b> <span>'+G.rep+'</span>');
+  setH('hCred','◈ <span>'+fmt(G.credits)+'</span>');setH('hRep','<b>★</b> <span>'+G.rep+'</span>');$('#hSci').hidden=G.fl<3;setH('hSci','🧬 <span>'+G.sci+'</span>');
   let st='';const k=G.streak%5===0&&G.streak>0?5:G.streak%5;for(let i=0;i<5;i++)st+=`<i class="${i<k?'on':''}"></i>`;setH('streak',st);
   $('#zone').hidden=!(R.zone>0);
-  setH('hShift',R.tutOn?'Tutorial':`Shift ${G.shift}${R.rush>0?' · RUSH':''}`);const left=Math.max(0,SHIFT_LEN-R.t);setH('hTime',`${Math.floor(left/60)}:${String(Math.floor(left%60)).padStart(2,'0')}`);
+  setH('hShift',R.tutOn?'Tutorial':`Shift ${G.shift} · L${G.fl}${R.rush>0?' · RUSH':''}`);const left=Math.max(0,SHIFT_LEN-R.t);setH('hTime',`${Math.floor(left/60)}:${String(Math.floor(left%60)).padStart(2,'0')}`);
   $('#shiftbar i').style.width=(R.t/SHIFT_LEN*100)+'%';$('#bSpeed').textContent=speed+'x';$('#bSpeed').classList.toggle('on',speed>1)}
 function renderEvt(){const el=$('#evt');const e=R&&R.evt;if(!e){el.hidden=true;el.innerHTML='';return}el.hidden=false;
   el.innerHTML=`<h3>⚠ ${e.title}</h3><p>${e.text}</p><div class="ch">${e.ch.map((c,i)=>`<button data-act="evt:${i}" ${c.ok&&!c.ok()?'disabled':''}>${c.l}<small>${c.s}</small></button>`).join('')}</div><div class="tb"><i></i></div>`}
@@ -760,60 +903,116 @@ function startShift(){newRun();for(const s of G.staff)if(s.role==='e')s.room=-1;
   if(G.tut&&G.shift===1){R.tutOn=true;R.tut=0;render();requestAnimationFrame(()=>{sizeTokens();tutGo(0)})}
   else{render();requestAnimationFrame(sizeTokens);toast(`Shift ${G.shift} begins`,'gold')}
   save()}
-function genCands(){const mx=clamp(1+Math.floor(G.rep/12),1,5);const used=new Set(G.staff.map(s=>s.name));const out=[];
-  for(let k=0;k<3;k++){const role=k===2||Math.random()<.2?'e':'t';let nm=pick(NAMES.filter(n=>!used.has(n)))||('Staff '+G.uid);used.add(nm);
-    const skill=rint(Math.max(1,mx-2),mx);out.push({name:nm,role,skill,cost:150+200*skill})}return out}
+function genCands(){const mx=clamp(1+Math.floor(G.fl/2)+Math.floor(G.rep/40),1,5);const used=new Set(G.staff.map(s=>s.name));const out=[];
+  const roles=['t','t','e','q','r','m'].filter(r=>cap(r)>0);
+  for(let k=0;k<4;k++){let role=k===0?'t':k===1?(cap('e')>0?'e':'t'):pick(roles);let nm=pick(NAMES.filter(n=>!used.has(n)))||('Staff '+G.uid);used.add(nm);
+    const skill=rint(Math.max(1,mx-2),mx);out.push({name:nm,role,skill,cost:Math.round((150+200*skill)*(role==='m'?3:role==='r'||role==='q'?1.4:1))})}return out}
+function runCosts(){let upk=0;for(const u of UP)upk+=lv(u.id)*u.upk;for(const b of BLD)if(hasB(b.id))upk+=b.upk;for(let i=1;i<=5;i++)upk+=25*(G.size[i]||0);
+  const wages=G.staff.reduce((a,s)=>a+wage(s),0);const oh=100+60*G.fl*G.fl+upk+15*modulesUsed();return{wages,upk:oh,total:wages+oh}}
+function doAudit(){const conds=[1,2,3,4,5].map(i=>G.rooms[i].fault?0:G.rooms[i].cond);const avgC=conds.reduce((a,b)=>a+b,0)/5;
+  const w=G.win.slice(-5);const done=w.reduce((a,x)=>a+x.done,0),fail=w.reduce((a,x)=>a+x.fail,0),faults=w.reduce((a,x)=>a+x.faults,0),late=w.reduce((a,x)=>a+x.late+x.cancel,0);
+  const sk=G.staff.reduce((a,s)=>a+s.skill,0)/Math.max(1,G.staff.length);
+  const parts=[{n:'Equipment condition',v:Math.round(avgC)},{n:'QC pass rate',v:Math.round(100*done/Math.max(1,done+fail))},{n:'Reliability (breakdowns)',v:Math.max(0,100-faults*8)},{n:'On-time delivery',v:Math.round(100*Math.max(0,done-late)/Math.max(1,done))},{n:'Staff training',v:Math.round(sk*20)}];
+  let score=parts.reduce((a,p)=>a+p.v,0)/parts.length+(hasB('qaoffice')?10:0);score=Math.min(100,score);
+  const g=score>=85?'A':score>=72?'B':score>=58?'C':'D';G.audits.push(g);if(G.audits.length>12)G.audits.shift();
+  let msg='';if(g==='A'){const c=400*G.fl;G.credits+=c;G.rep+=5;msg=`Excellent. Partner grant ◈${fmt(c)} and ★ +5.`}else if(g==='B'){const c=200*G.fl;G.credits+=c;G.rep+=2;msg=`Good. Partner grant ◈${fmt(c)} and ★ +2.`}else if(g==='C')msg='Some issues to work on. No bonus this time.';else{G.rep=Math.max(0,G.rep-5);msg='Serious concerns raised. ★ -5.'}
+  return{g,score:Math.round(score),parts,msg}}
+function checkAch(){const got=[];for(const a of ACH)if(!G.ach[a.id]&&a.k(G)){G.ach[a.id]=1;G.credits+=a.r;got.push(a)}
+  for(const a of got){toast(`🏆 ${a.n}: +◈${fmt(a.r)}`,'gold');sfx('zone')}return got}
 function endShift(){
   state='report';R.offers=[];R.evt=null;R.evtQ=[];renderEvt();R.power=0;R.rush=0;
   for(let i=1;i<=5;i++){if(R.svc[i]>0)finishSvc(i);if(R.jobs[i])finishJob(i)}
-  const sn=G.shift;let upk=0;for(const u of UP)upk+=lv(u.id)*u.upk;
-  const wages=G.staff.reduce((a,s)=>a+wage(s),0);const util=100+upk;const cost=wages+util;G.credits-=cost;
+  const sn=G.shift;const rc=runCosts();G.credits-=rc.total;
   const goal=goalFor(sn);const met=R.stats.done>=goal;if(met)G.credits+=goalBonus();
+  let labSci=0;if(hasB('lab')){labSci=(3+G.staff.filter(s=>s.role==='r').reduce((a,s)=>a+2*s.skill,0))*(rs('legacy')?2:1);G.sci+=labSci}
+  G.win.push({done:R.stats.done,fail:R.stats.fail,faults:R.stats.faults,late:R.stats.late,cancel:R.stats.cancel});if(G.win.length>10)G.win.shift();G.tot.shifts++;
+  const clean=R.stats.late+R.stats.cancel+R.stats.fail===0;if(clean&&R.stats.done>=6)G.best.perfect++;
+  const audit=(G.fl>=2&&sn%5===0)?doAudit():null;
   let grant=0;if(G.credits<0){grant=-G.credits;G.credits=0;G.rep=Math.max(0,G.rep-1)}
   const bl=R.stats.blocked;let bi=1;for(let i=2;i<=5;i++)if(bl[i]>bl[bi])bi=i;const tb=bl.reduce((a,b)=>a+b,0);
   R.bottleneck=tb>12?bi:-1;
-  const clean=R.stats.late+R.stats.cancel+R.stats.fail===0;const stars3=(R.stats.done>0&&R.stats.cancel===0?1:0)+(met?1:0)+(met&&clean?1:0);
+  const stars3=(R.stats.done>0&&R.stats.cancel===0?1:0)+(met?1:0)+(met&&clean?1:0);
+  const ach=checkAch();
   $('#reportC').innerHTML=`<h2>Shift ${sn} report <span style="color:var(--gold);font-size:24px">${'★'.repeat(stars3)}${'☆'.repeat(3-stars3)}</span></h2>
    <div class="stats"><div>Orders delivered <b>${R.stats.done}</b></div><div>Delivered late <b>${R.stats.late}</b></div>
    <div>Cancelled <b>${R.stats.cancel}</b></div><div>QC fails <b>${R.stats.fail}</b></div>
-   <div>Earned <b>◈${fmt(R.stats.earned)}</b></div><div>Wages and running costs <b>-◈${fmt(cost)}</b></div>
-   <div>Shift goal (${goal}) <b>${met?'+◈'+fmt(goalBonus()):'missed'}</b></div><div>Balance <b>◈${fmt(G.credits)}</b></div></div>
+   <div>Earned <b>◈${fmt(R.stats.earned)}</b></div><div>Wages <b>-◈${fmt(rc.wages)}</b></div>
+   <div>Running costs and overheads <b>-◈${fmt(rc.upk)}</b></div><div>Shift goal (${goal}) <b>${met?'+◈'+fmt(goalBonus()):'missed'}</b></div>
+   ${G.fl>=3?`<div>Research earned <b>🧬 ${(R.stats.sci||0)+labSci}</b></div>`:''}<div>Balance <b>◈${fmt(G.credits)}</b></div></div>
    ${R.bottleneck>0?`<div class="bneck"><b>Bottleneck of the shift: ${ST[R.bottleneck].name}.</b> Batches waited ${Math.round(bl[R.bottleneck])}s in total for space there.</div>`:`<div class="bneck" style="border-color:var(--green);background:#eef6e6">No serious bottleneck this shift. You could take on more work.</div>`}
+   ${audit?`<div class="bneck" style="border-color:var(--olive);background:#eef0e6"><b>Quality audit: grade ${audit.g}</b> (score ${audit.score}). ${audit.msg}<br><span style="font-size:12px">${audit.parts.map(p=>`${p.n} ${p.v}`).join(' · ')}</span></div>`:(G.fl>=2?`<p style="font-size:12.5px;color:var(--quiet)">Next quality audit after shift ${Math.ceil((sn+1)/5)*5}.</p>`:'')}
+   ${ach.length?`<p>🏆 ${ach.map(a=>`<b>${a.n}</b> (+◈${fmt(a.r)})`).join(', ')}</p>`:''}
+   ${levelReady()?`<p style="color:var(--green)"><b>★ Your facility is ready for level ${G.fl+1}: ${LEVELS[G.fl].n}.</b> Upgrade it in the Facility tab.</p>`:''}
    ${grant?`<p style="color:var(--red)"><b>Funding review:</b> a recovery grant of ◈${fmt(grant)} covered the shortfall. ★ -1.</p>`:''}
-   <p style="font-size:12.5px;color:var(--quiet)">Overnight checks restored a little condition to working rooms.${G.rooms.some(r=>r.fault)?' <b style="color:var(--red)">Broken rooms stay broken until repaired.</b>':''}</p>
-   ${G.orders.length?`<p>${G.orders.length} order${G.orders.length>1?'s':''} carry over into the next shift. Their deadlines are paused until it starts.</p>`:''}
-   <div class="row2"><button class="bigbtn" data-ui="toshop">Equipment</button><button class="bigbtn" data-ui="toteam">Team</button></div>`;
+   <p style="font-size:12.5px;color:var(--quiet)">Overnight checks restored a little condition to working rooms.${G.rooms.some(r=>r.fault)?' <b style="color:var(--red)">Broken rooms stay broken until repaired.</b>':''}${G.orders.length?` ${G.orders.length} order${G.orders.length>1?'s':''} carry over; their deadlines are paused.`:''}</p>
+   <button class="bigbtn" data-ui="toshop">Between shifts ▶</button>`;
   G.cands=genCands();G.shift++;for(const s of G.staff)s.fat=0;for(let i=1;i<=5;i++)if(!G.rooms[i].fault)G.rooms[i].cond=Math.min(100,G.rooms[i].cond+15);save();show('report');sfx('coin')}
 let shopTab='eq';
-function renderShop(){const fix=R?R.bottleneck:-1;
-  let body='';
-  if(shopTab==='eq'){body=`<p style="font-size:12px;color:var(--quiet)">Upgrading one stage usually moves the bottleneck somewhere else. Running costs rise with every upgrade.</p>
-   <div class="shopgrid">${UP.map(u=>{const l=lv(u.id),done=l>=u.c.length;const cost=done?0:u.c[l];const rq=u.rep?u.rep[l]||0:0;
-   const can=!done&&G.credits>=cost&&G.rep>=rq;const isFix=fix>0&&u.st===fix&&!done;
-   return `<div class="up${isFix?' fix':''}">${isFix?'<span class="badge">FIXES BOTTLENECK</span>':''}<h4>${u.n}</h4><div class="d">${u.d}</div>
+const lockTag=f=>`<span class="qtag" style="background:#e3dcc4">Needs level ${f}</span>`;
+function renderShop(){const fix=R?R.bottleneck:-1;let body='';
+  if(shopTab==='eq'){body=`<p style="font-size:12px;color:var(--quiet)">Upgrading one stage usually moves the bottleneck somewhere else. Running costs rise with every upgrade. More kit unlocks as your facility levels up.</p>
+   <div class="shopgrid">${UP.map(u=>{const l=lv(u.id),done=l>=u.c.length;const cost=done?0:u.c[l];const need=done?0:u.f[l];const lock=need>G.fl;
+   const can=!done&&!lock&&G.credits>=cost;const isFix=fix>0&&u.st===fix&&!done&&!lock;
+   return `<div class="up${isFix?' fix':''}${lock?' lock':''}">${isFix?'<span class="badge">FIXES BOTTLENECK</span>':''}<h4>${u.n}</h4><div class="d">${u.d}</div>
    <div class="lv">${u.c.map((_,k)=>`<i class="${k<l?'on':''}"></i>`).join('')}</div>
-   <button data-ui="buy:${u.id}" ${can?'':'disabled'}>${done?'Maxed':rq>G.rep?`Needs ★${rq}`:'◈'+fmt(cost)}</button></div>`}).join('')}</div>`}
-  else{const nt=G.staff.filter(s=>s.role==='t').length,ne=G.staff.filter(s=>s.role==='e').length;
-   body=`<p style="font-size:12px;color:var(--quiet)">Skilled staff work faster, tire less and earn perks. Wages rise with skill. Better candidates apply as your ★ reputation grows.</p>
-   <div class="secth">Your team (${nt}/${MAXT} technicians, ${ne}/${MAXE} engineers)</div><div class="shopgrid">${G.staff.map(s=>{const nx=s.skill+1;const cost=TRAIN[s.skill]||0;const rq=TRAIN_REP[nx]||0;const max=s.skill>=5;
-     const can=!max&&G.credits>=cost&&G.rep>=rq;
+   <button data-ui="buy:${u.id}" ${can?'':'disabled'}>${done?'Maxed':lock?`Needs level ${need}`:'◈'+fmt(cost)}</button></div>`}).join('')}</div>`}
+  else if(shopTab==='build'){const free=modulesTotal()-modulesUsed();
+   body=`<p style="font-size:12px;color:var(--quiet)">Your site has <b>${modulesTotal()}</b> building modules, <b>${free}</b> free. Bigger rooms hold more batches but cost more to run and wear a little faster.</p>
+   <div class="siteb">${Array.from({length:modulesTotal()},(_,k)=>`<i class="${k<modulesUsed()?'u':''}"></i>`).join('')}</div>
+   <div class="secth">Expand rooms (largest size now ${maxSize()+1})</div><div class="shopgrid">${[1,2,3,4,5].map(i=>{const e=G.size[i]||0;const c=Math.round(900*Math.pow(e+1,1.6));const max=e>=maxSize();const can=!max&&free>=1&&G.credits>=c;const isFix=fix===i&&!max;
+     return `<div class="up${isFix?' fix':''}">${isFix?'<span class="badge">FIXES BOTTLENECK</span>':''}<h4>${ST[i].name}: size ${e+1}</h4><div class="d">+1 slot and 1 module. Running cost +◈25 per shift.</div><div class="lv">${Array.from({length:5},(_,k)=>`<i class="${k<=e?'on':''}"></i>`).join('')}</div>
+     <button data-ui="expand:${i}" ${can?'':'disabled'}>${max?(e>=4?'Maxed':`Needs level ${[0,1,1,2,2,4,4,4,4].indexOf(e+1)}`):free<1?'No free module':'◈'+fmt(c)}</button></div>`}).join('')}</div>
+   <div class="secth">Buildings</div><div class="shopgrid">${BLD.map(b=>{const own=hasB(b.id),lock=b.f>G.fl;const can=!own&&!lock&&free>=b.m&&G.credits>=b.c;
+     return `<div class="up${own?' own':''}${lock?' lock':''}"><h4>${b.n}</h4><div class="d">${b.d}. Uses ${b.m} module${b.m>1?'s':''}, ◈${b.upk} per shift.</div><button data-ui="build:${b.id}" ${can?'':'disabled'}>${own?'Built':lock?`Needs level ${b.f}`:free<b.m?'Not enough space':'◈'+fmt(b.c)}</button></div>`}).join('')}</div>
+   <div class="secth">Site expansion</div><div class="shopgrid">${PLOTS.map((pl,k)=>{const own=G.plot>k,next=G.plot===k,lock=pl.f>G.fl;const can=next&&!lock&&G.credits>=pl.c;
+     return `<div class="up${own?' own':''}${lock?' lock':''}"><h4>Plot expansion ${['I','II','III','IV'][k]}</h4><div class="d">+4 building modules</div><button data-ui="plot" ${can?'':'disabled'}>${own?'Bought':lock?`Needs level ${pl.f}`:!next?'Buy the earlier plot first':'◈'+fmt(pl.c)}</button></div>`}).join('')}</div>`}
+  else if(shopTab==='res'){const n=Object.keys(G.res).length;
+   body=G.fl<3?`<p>The Research Lab and research tree unlock at facility level 3. Study orders already earn 🧬 research points (you have <b>${G.sci}</b>), so they will be waiting for you.</p>`:
+   `<p style="font-size:12px;color:var(--quiet)">Spend 🧬 research points on projects. You have <b>🧬 ${G.sci}</b> and ${n} of ${RES.length} projects done. Earn more from study orders${hasB('lab')?' and your Research Lab':' and a Research Lab (Build tab)'}.</p>
+   <div class="shopgrid">${RES.map(r=>{const own=rs(r.id),lock=r.f>G.fl,pre=r.pre&&!rs(r.pre);const can=!own&&!lock&&!pre&&G.sci>=r.c;
+     return `<div class="up${own?' own':''}${lock||pre?' lock':''}"><h4>${r.n}</h4><div class="d">${r.d}${r.pre?`<br><i>After: ${RES.find(x=>x.id===r.pre).n}</i>`:''}</div><button data-ui="res:${r.id}" ${can?'':'disabled'}>${own?'Done':lock?`Needs level ${r.f}`:pre?'Needs earlier project':'🧬 '+r.c}</button></div>`}).join('')}</div>`}
+  else if(shopTab==='team'){const cnt=r=>G.staff.filter(s=>s.role===r).length;
+   const lim=['t','e','q','r','m'].filter(r=>cap(r)>0||cnt(r)>0).map(r=>`${ROLE[r]}s ${cnt(r)}/${cap(r)}`).join(' · ');
+   body=`<p style="font-size:12px;color:var(--quiet)">Skilled staff work faster, tire less and earn perks. Training goes up to ${maxSkill()} stars at this level. Team places grow as your facility levels up. ${lim}</p>
+   <div class="secth">Your team</div><div class="shopgrid">${G.staff.map(s=>{const nx=s.skill+1;const cost=Math.round((TRAIN[s.skill]||0)*(rs('trainprog')?0.7:1));const rq=TRAIN_REP[nx]||0;const max=s.skill>=5,capd=s.skill>=maxSkill();
+     const can=!max&&!capd&&G.credits>=cost&&G.rep>=rq;
      return `<div class="mem"><div class="av ${s.role}${s.skill>=4?' s4':''}">${s.name[0]}</div><div class="mi"><b>${s.name}</b><span class="ttl">${TTL[s.role][s.skill]}</span><span class="stars">${stars(s.skill)}</span><span class="pk">${perks(s)}</span><span class="ttl">Wage ◈${wage(s)} per shift</span>
-     <button data-ui="train:${s.id}" ${can?'':'disabled'}>${max?'Fully trained':rq>G.rep?`Train: needs ★${rq}`:`Train to ★${nx} ◈${fmt(cost)}`}</button></div></div>`}).join('')}</div>
-   <div class="secth">Candidates this shift</div><div class="shopgrid">${G.cands.map((c,k)=>{const full=c.role==='t'?nt>=MAXT:ne>=MAXE;const can=!c.hired&&!full&&G.credits>=c.cost;
+     <button data-ui="train:${s.id}" ${can?'':'disabled'}>${max?'Fully trained':capd?`Next level of training at facility level ${G.fl<3?3:5}`:rq>G.rep?`Train: needs ★${rq}`:`Train to ★${nx} ◈${fmt(cost)}`}</button></div></div>`}).join('')}</div>
+   <div class="secth">Candidates this shift</div><div class="shopgrid">${G.cands.map((c,k)=>{const full=cnt(c.role)>=cap(c.role);const can=!c.hired&&!full&&G.credits>=c.cost;
      return `<div class="mem"><div class="av ${c.role}${c.skill>=4?' s4':''}">${c.name[0]}</div><div class="mi"><b>${c.name}</b><span class="ttl">${TTL[c.role][c.skill]}</span><span class="stars">${stars(c.skill)}</span><span class="pk">${perks(c)}</span><span class="ttl">Wage ◈${wage(c)} per shift</span>
-     <button data-ui="hire:${k}" ${can?'':'disabled'}>${c.hired?'Hired':full?'Team full':`Hire ◈${fmt(c.cost)}`}</button></div></div>`}).join('')}</div>`}
-  $('#shopC').innerHTML=`<div class="shophead"><h2>Between shifts</h2><div class="res">◈ ${fmt(G.credits)} · ★ ${G.rep}</div><button class="bigbtn" data-ui="next">Start shift ${G.shift} ▶</button></div>
-   <div class="tabs"><button data-ui="tab:eq" class="${shopTab==='eq'?'on':''}">Equipment</button><button data-ui="tab:team" class="${shopTab==='team'?'on':''}">Team</button></div>${body}`}
-function perks(s){const p=[];if(s.role==='t'){p.push(`+${Math.round((1.2+0.1*s.skill-1)*100)}% room speed`);if(s.skill>=3)p.push('Careful: batches do not lose quality while waiting');if(s.skill>=4)p.push('Tireless');if(s.skill>=5)p.push('Moves ready batches on by herself');}
-  else{p.push(`Fixes ${Math.round((1-(1.25-0.15*s.skill))*100)>0?Math.round((1-(1.25-0.15*s.skill))*100)+'% faster':'at normal speed'}`);if(s.skill>=3)p.push('Services worn kit without being asked');if(s.skill>=4)p.push('Repairs breakdowns by herself');}
-  return p.join(' · ').replace(/herself/g,'themselves')}
-function buy(id){const u=UP.find(x=>x.id===id);const l=lv(id);if(l>=u.c.length)return;const cost=u.c[l];if(G.credits<cost)return;
-  G.credits-=cost;G.up[id]=l+1;sfx('coin');vib(25);save();renderShop()}
-function train(id){const s=G.staff.find(x=>x.id===id);if(!s||s.skill>=5)return;const cost=TRAIN[s.skill];if(G.credits<cost||G.rep<(TRAIN_REP[s.skill+1]||0))return;
-  G.credits-=cost;s.skill++;sfx('zone');vib(25);toast(`${s.name} is now a ${TTL[s.role][s.skill]}`,'gold');save();renderShop()}
-function hire(k){const c=G.cands[k];if(!c||c.hired||G.credits<c.cost)return;G.credits-=c.cost;c.hired=true;
-  G.staff.push({id:(c.role==='e'?'e':'t')+G.uid++,name:c.name,role:c.role,room:-1,fat:0,skill:c.skill});G.staff.sort((a,b)=>(a.role==='e')-(b.role==='e'));
-  sfx('coin');toast(`${c.name} joins the team!`,'gold');save();renderShop()}
+     <button data-ui="hire:${k}" ${can?'':'disabled'}>${c.hired?'Hired':full?`No ${ROLE[c.role].toLowerCase()} places`:`Hire ◈${fmt(c.cost)}`}</button></div></div>`}).join('')}</div>`}
+  else{const nx=LEVELS[G.fl];const rq=levelReq(G.fl+1);const ok=levelReady();const nAch=Object.keys(G.ach).length;
+   body=`<div class="lvlcard"><div class="big">L${G.fl}</div><div><b>${LEVELS[G.fl-1].n}</b><br><span style="font-size:12.5px">${G.tot.orders} orders delivered · ${G.tot.shifts} shifts · ◈${fmt(G.tot.earned)} earned in total</span></div></div>
+   ${nx?`<div class="secth">Next: level ${G.fl+1}, ${nx.n}</div><ul class="req">${rq.map(x=>`<li class="${x.ok?'ok':'no'}">${x.ok?'✓':'○'} ${x.t}${x.cur!==undefined&&!x.ok?` (now ${x.cur})`:''}</li>`).join('')}</ul>
+   <div class="unl">Unlocks: ${nx.u.join(' · ')}</div><button class="bigbtn" data-ui="levelup" ${ok?'':'disabled'} style="${ok?'':'opacity:.5'}">Upgrade to ${nx.n} (◈${fmt(nx.req.cost)})</button>`:`<p><b>You have reached the top level.</b> Demand keeps rising: see how far you can go.</p>`}
+   ${G.fl>=5?`<div class="secth">Continuous improvement (no limit)</div><div class="shopgrid">
+    <div class="up"><h4>Process excellence: rank ${G.mast}</h4><div class="d">Every room 3% faster per rank (now +${3*G.mast}%).</div><button data-ui="mast" ${G.credits>=mastCost()?'':'disabled'}>◈${fmt(mastCost())}</button></div>
+    <div class="up"><h4>Strain optimisation: rank ${G.opt}</h4><div class="d">All order rewards 3% higher per rank (now +${3*G.opt}%).</div><button data-ui="opt" ${G.sci>=optCost()?'':'disabled'}>🧬 ${optCost()}</button></div></div>`:''}
+   ${G.audits.length?`<p style="font-size:12.5px">Audit history: ${G.audits.join(' ')}</p>`:''}
+   <div class="secth">Achievements (${nAch}/${ACH.length})</div><div class="achg">${ACH.map(a=>`<div class="ach${G.ach[a.id]?' got':''}"><b>${G.ach[a.id]?'🏆 ':''}${a.n}</b>${a.d} · ◈${fmt(a.r)}</div>`).join('')}</div>`}
+  const tabs=[['eq','Equipment'],['build','Build'],['res','Research'],['team','Team'],['fac',levelReady()?'Facility ★':'Facility']];
+  $('#shopC').innerHTML=`<div class="shophead"><h2>Between shifts</h2><div class="res">◈ ${fmt(G.credits)} · ★ ${G.rep}${G.fl>=3?` · 🧬 ${G.sci}`:''}</div><button class="bigbtn" data-ui="next">Start shift ${G.shift} ▶</button></div>
+   <div class="tabs">${tabs.map(([k,n])=>`<button data-ui="tab:${k}" class="${shopTab===k?'on':''}">${n}</button>`).join('')}</div>${body}`}
+function perks(s){const p=[];if(s.role==='t'){p.push(`+${Math.round((1.2+0.1*s.skill-1)*100)}% room speed`);if(s.skill>=3)p.push('Careful: batches do not lose quality while waiting');if(s.skill>=4)p.push('Tireless');if(s.skill>=5)p.push('Moves ready batches on by themselves');}
+  else if(s.role==='e'){p.push(`Fixes ${Math.round((1-(1.25-0.15*s.skill))*100)>0?Math.round((1-(1.25-0.15*s.skill))*100)+'% faster':'at normal speed'}`);if(s.skill>=3)p.push('Services worn kit without being asked');if(s.skill>=4)p.push('Repairs breakdowns by themselves');}
+  else if(s.role==='q')p.push(`Works in the QC Lab: +${Math.round((0.2+0.1*s.skill)*100)}% QC speed`,`Re-tests near misses (within ${((1+s.skill)*1.5).toFixed(1)} points)`);
+  else if(s.role==='r')p.push(`Earns 🧬 ${2*s.skill} every shift in the Research Lab`);
+  else if(s.role==='m')p.push('Accepts routine orders when there is room','Rests tired technicians and sends them back');
+  return p.join(' · ')}
+function buy(id){const u=UP.find(x=>x.id===id);const l=lv(id);if(l>=u.c.length||u.f[l]>G.fl)return;const cost=u.c[l];if(G.credits<cost)return;
+  G.credits-=cost;G.up[id]=l+1;sfx('coin');vib(25);checkAch();save();renderShop()}
+function expand(i){const e=G.size[i]||0;const c=Math.round(900*Math.pow(e+1,1.6));if(e>=maxSize()||modulesTotal()-modulesUsed()<1||G.credits<c)return;G.credits-=c;G.size[i]=e+1;sfx('coin');toast(`${ST[i].name} expanded to size ${e+2}`,'gold');save();renderShop()}
+function build(id){const b=BLD.find(x=>x.id===id);if(!b||hasB(id)||b.f>G.fl||modulesTotal()-modulesUsed()<b.m||G.credits<b.c)return;G.credits-=b.c;G.bld[id]=1;sfx('zone');toast(`${b.n} built!`,'gold');save();renderShop()}
+function buyPlot(){const pl=PLOTS[G.plot];if(!pl||pl.f>G.fl||G.credits<pl.c)return;G.credits-=pl.c;G.plot++;sfx('zone');toast('Site expanded: +4 modules','gold');save();renderShop()}
+function research(id){const r=RES.find(x=>x.id===id);if(!r||rs(id)||r.f>G.fl||(r.pre&&!rs(r.pre))||G.sci<r.c)return;G.sci-=r.c;G.res[id]=1;sfx('zone');toast(`Research complete: ${r.n}`,'gold');checkAch();save();renderShop()}
+function levelUp(){if(!levelReady())return;const nx=LEVELS[G.fl];G.credits-=nx.req.cost;G.fl++;sfx('zone');vib([60,40,60,40,120]);
+  toast(`Facility level ${G.fl}: ${nx.n}!`,'gold');for(let k=0;k<12;k++)burst({x:rnd(FW*0.2,FW*0.8),y:rnd(FH*0.2,FH*0.6)},pick(['#C5B47E','#404A29','#2E8BD6','#D98B1F']),10);
+  G.cands=genCands();checkAch();save();renderShop()}
+function train(id){const s=G.staff.find(x=>x.id===id);if(!s||s.skill>=maxSkill())return;const cost=Math.round(TRAIN[s.skill]*(rs('trainprog')?0.7:1));if(G.credits<cost||G.rep<(TRAIN_REP[s.skill+1]||0))return;
+  G.credits-=cost;s.skill++;sfx('zone');vib(25);toast(`${s.name} is now a ${TTL[s.role][s.skill]}`,'gold');checkAch();save();renderShop()}
+function hire(k){const c=G.cands[k];if(!c||c.hired||G.credits<c.cost||G.staff.filter(s=>s.role===c.role).length>=cap(c.role))return;G.credits-=c.cost;c.hired=true;
+  G.staff.push({id:c.role+G.uid++,name:c.name,role:c.role,room:-1,fat:0,skill:c.skill});const ord={t:0,q:1,e:2,r:3,m:4};G.staff.sort((a,b)=>ord[a.role]-ord[b.role]);
+  sfx('coin');toast(`${c.name} joins the team!`,'gold');checkAch();save();renderShop()}
 function showInfo(i){const [t,x]=INFO[i];$('#infoC').innerHTML=`<div class="big">${sv(SCN[i](ST[i].col||'#7d7a66'),'0 0 100 100')}</div><div><h2>${t}</h2><p>${x}</p>${i>0?`<p style="font-size:12px;color:var(--quiet)">This room: ${slots(i)} slot${slots(i)>1?'s':''}, about ${Math.round(stageTime(i))}s per batch.</p>`:''}<button class="bigbtn" data-ui="closeinfo">Back to work</button></div>`;
   state='paused';show('info')}
 
@@ -836,12 +1035,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ui]');if(!
   else if(a==='resume'||a==='closeinfo'){state='play';show(null)}
   else if(a==='tomenu'){toMenu()}
   else if(a==='speed'){speed=speed===1?2:1;sfx('click')}
-  else if(a==='toshop'){shopTab='eq';renderShop();show('shop')}
-  else if(a==='toteam'){shopTab='team';renderShop();show('shop')}
+  else if(a==='toshop'){shopTab=levelReady()?'fac':'eq';renderShop();show('shop')}
   else if(a.startsWith('tab:')){shopTab=a.slice(4);renderShop()}
   else if(a.startsWith('buy:'))buy(a.slice(4))
   else if(a.startsWith('train:'))train(a.slice(6))
   else if(a.startsWith('hire:'))hire(+a.slice(5))
+  else if(a.startsWith('expand:'))expand(+a.slice(7))
+  else if(a.startsWith('build:'))build(a.slice(6))
+  else if(a==='plot')buyPlot()
+  else if(a.startsWith('res:'))research(a.slice(4))
+  else if(a==='levelup')levelUp()
+  else if(a==='mast'){if(G.fl>=5&&G.credits>=mastCost()){G.credits-=mastCost();G.mast++;sfx('zone');toast(`Process excellence rank ${G.mast}`,'gold');save();renderShop()}}
+  else if(a==='opt'){if(G.fl>=5&&G.sci>=optCost()){G.sci-=optCost();G.opt++;sfx('zone');toast(`Strain optimisation rank ${G.opt}`,'gold');save();renderShop()}}
   else if(a==='next'){startShift()}
   else if(a==='tutnext'){tutGo(R.tut+1)}
   else if(a==='tutskip'){endTut()}
@@ -874,7 +1079,7 @@ $('#menuCycle').innerHTML=$('#helpCycle').innerHTML=['egg','larva','pupa','adult
 if(/Android/i.test(navigator.userAgent)&&!window.AndroidBridge)$('#bApk').hidden=false;
 G=load();$('#bCont').hidden=!G;if(G)$('#bNew').classList.add('alt');
 requestAnimationFrame(frame);
-window.__mm={get G(){return G},get R(){return R},get state(){return state},update,startShift,endShift,newGame:()=>{G=newGame();return G},spawnOffer,accept,tapBatch,fireEvent,buy,train,hire,tutGo,endTut,render,setState:s=>state=s};
+window.__mm={get G(){return G},get R(){return R},get state(){return state},levelReady,levelUp,mastCost,optCost,expand,build,buyPlot,research,cap,modulesTotal,modulesUsed,maxSize,runCosts,UP,RES,BLD,update,startShift,endShift,newGame:()=>{G=newGame();return G},spawnOffer,accept,tapBatch,fireEvent,buy,train,hire,tutGo,endTut,render,setState:s=>state=s};
 }
 </script>
 </body>

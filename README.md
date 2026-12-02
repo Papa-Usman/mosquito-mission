@@ -4,7 +4,19 @@ A landscape, mobile-first time-management game about running a mosquito research
 
 All organisations, programmes, strains, numbers and procedures in the game are fictional and simplified.
 
-## Current version: v0.2.3
+## Current version: v0.3 (the long game)
+
+- 8 facility levels, from Field Insectary to Continental Hub. Each level has a checklist (reputation, orders delivered, team size, research projects, audit grade, cost) and unlocks new kit, rooms and staff places
+- Site building: limited building modules, 4 plot expansions, room expansions up to size 5, and 5 buildings (Staff Room, QA Office, Research Lab, Central Stores, Engineering Workshop)
+- Research tree of 20 projects paid for in research points (🧬), earned from study orders and the Research Lab
+- New staff roles: QC scientists, research scientists and a facility manager, with team limits that grow with each level
+- 18 equipment lines (about 45 upgrade levels) gated by facility level, plus Exceptional quality orders
+- Rising difficulty: bigger and tighter orders, more urgent jobs, overheads that grow with each level, product recalls and contamination events
+- Quality audits every 5 shifts (grades A to D, with grants or reputation loss)
+- 22 achievements, lifetime stats, and two endless upgrades after level 5 (Process excellence and Strain optimisation)
+- Balance: a perfect test bot reaches the top level around shift 50; a strong human player around shift 70 to 85
+
+### Earlier (v0.2.x)
 
 - Production line: Incoming, Hatchery, Larval room, Adult room, QC Lab, Dispatch
 - Batches show their real life stage, with an illustrated scene and an info card for each room
@@ -27,7 +39,7 @@ All organisations, programmes, strains, numbers and procedures in the game are f
 | `tests/` | Playwright scripts: an automated multi-shift bot and a full tutorial run |
 | `_headers` | Cloudflare Pages cache headers |
 | `og-image.jpg` | Share preview image for links |
-| `MosquitoMission.apk` | Latest Android build (v0.2.3, debug-signed). The menu shows a download button on Android browsers |
+| `MosquitoMission.apk` | Latest Android build (debug-signed, updated after each Android build). The menu shows a download button on Android browsers |
 | `android/` | Android Studio project (landscape WebView wrapper). Its `assets/index.html` is a copy of the root `index.html` |
 
 ## Build and test
