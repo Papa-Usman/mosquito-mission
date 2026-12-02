@@ -27,7 +27,7 @@ All organisations, programmes, strains, numbers and procedures in the game are f
 | `tests/` | Playwright scripts: an automated multi-shift bot and a full tutorial run |
 | `_headers` | Cloudflare Pages cache headers |
 | `og-image.jpg` | Share preview image for links |
-| `MosquitoMission.apk` | Latest Android build (v0.2.2, debug-signed). The menu shows a download button on Android browsers |
+| `MosquitoMission.apk` | Latest Android build (v0.2.3, debug-signed). The menu shows a download button on Android browsers |
 | `android/` | Android Studio project (landscape WebView wrapper). Its `assets/index.html` is a copy of the root `index.html` |
 
 ## Build and test
