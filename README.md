@@ -4,7 +4,9 @@ A landscape, mobile-first time-management game about running a mosquito research
 
 All organisations, programmes, strains, numbers and procedures in the game are fictional and simplified.
 
-## Current version: v0.3 (the long game)
+## Current version: v0.3.1 (the long game)
+
+- v0.3.1: Abbey, Master Engineer, joins your team when the facility reaches level 5. He fixes twice as fast as any other engineer, services and repairs by himself, and every room wears 10% slower while he is on the team. He does not take up an engineer place.
 
 - 8 facility levels, from Field Insectary to Continental Hub. Each level has a checklist (reputation, orders delivered, team size, research projects, audit grade, cost) and unlocks new kit, rooms and staff places
 - Site building: limited building modules, 4 plot expansions, room expansions up to size 5, and 5 buildings (Staff Room, QA Office, Research Lab, Central Stores, Engineering Workshop)

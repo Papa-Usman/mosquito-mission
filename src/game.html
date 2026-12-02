@@ -128,6 +128,7 @@ svg{display:block}
 .stat.w{color:var(--amber)}
 .avs{display:flex;gap:3px;justify-content:center}
 .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:var(--fh);font-weight:800;color:#fff;font-size:14px;position:relative;flex:none}
+.av.leg{background:#C5B47E!important;color:#404A29!important;box-shadow:0 0 0 2px #404A29,0 0 10px #C5B47E}
 .av.t{background:#2E8BD6}.av.e{background:#C46A1D}.av.q{background:#7A5CC7}.av.r{background:#16A085}.av.m{background:#404A29}
 .av.s4{box-shadow:0 0 0 2px var(--gold)}
 .fat{position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(var(--fc) calc(var(--f)*1%),transparent 0);-webkit-mask:radial-gradient(circle,transparent 15px,#000 15.5px);mask:radial-gradient(circle,transparent 15px,#000 15.5px)}
@@ -295,7 +296,7 @@ a.bigbtn{text-decoration:none;text-align:center;line-height:44px;font-family:var
     <div class="title">
       <img class="tmlogo" src="data:image/png;base64,/*WORDMARK*/" alt="Target Malaria">
       <div class="b">MOSQUITO<br>MISSION</div>
-      <div class="c">Uganda Insectary · v0.3</div>
+      <div class="c">Uganda Insectary · v0.3.1</div>
     </div>
     <div style="flex:1">
       <p>Run a busy mosquito research insectary. Raise mosquitoes from egg to adult, keep the kit running, pass QC and build a skilled team.</p>
@@ -333,7 +334,7 @@ a.bigbtn{text-decoration:none;text-align:center;line-height:44px;font-family:var
 <script>
 {
 'use strict';
-const VERSION='0.3';
+const VERSION='0.3.1';
 const $=s=>document.querySelector(s);
 const SHIFT_LEN=180;
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -427,7 +428,7 @@ const LEVELS=[
  {n:'Production Insectary',req:{rep:5,orders:8,cost:1200},u:['Plot expansion I','QC scientists','Staff Room and QA Office','Quality audits every 5 shifts']},
  {n:'Expanded Facility',req:{rep:20,orders:35,staff:5,cost:4500},u:['Research Lab and the research tree','Room expansions up to size 2','Staff training to 4 stars']},
  {n:'Production Campus',req:{rep:45,orders:100,nodes:3,cost:14000},u:['Plot expansion II','Central Stores','More automation','Bigger orders']},
- {n:'Research Campus',req:{rep:90,orders:220,nodes:7,staff:10,cost:35000},u:['Facility manager','Engineering Workshop','Room expansions up to size 4','Staff training to 5 stars']},
+ {n:'Research Campus',req:{rep:90,orders:220,nodes:7,staff:10,cost:35000},u:['Abbey, Master Engineer, joins your team','Facility manager','Engineering Workshop','Room expansions up to size 4','Staff training to 5 stars']},
  {n:'Regional Centre',req:{rep:180,orders:500,nodes:11,audit:'B',cost:80000},u:['Plot expansion III','Regional contracts','Multi-site studies']},
  {n:'Centre of Excellence',req:{rep:320,orders:900,nodes:15,staff:16,cost:160000},u:['Plot expansion IV','Top-tier equipment','Long-term colony studies']},
  {n:'Continental Hub',req:{rep:520,orders:1450,nodes:19,audit:'A',cost:320000},u:['A second site in Ghana: coming in a future update','Endless mastery: demand keeps rising']}];
@@ -482,7 +483,7 @@ const ACH=[
  {id:'fl5',n:'Research campus',d:'Reach facility level 5',r:5000,k:g=>g.fl>=5},
  {id:'fl8',n:'Continental hub',d:'Reach facility level 8',r:30000,k:g=>g.fl>=8},
  {id:'rich',n:'Well funded',d:'Hold ◈50,000 at once',r:2000,k:g=>g.credits>=50000}];
-const NAMES=['Ruth','Moses','Brenda','Isaac','Sarah','Patrick','Esther','Daniel','Florence','Ivan','Harriet','Samuel','Mercy','Ronald','Juliet','Peter','Agnes','Denis','Lydia','Paul'];
+const NAMES=['Ruth','Moses','Brenda','Isaac','Sarah','Patrick','Esther','Daniel','Florence','Ivan','Harriet','Samuel','Mercy','Ronald','Juliet','Peter','Agnes','Denis','Lydia'];
 const TTL={t:['','Trainee technician','Insectary technician','Senior technician','Lead technician','Insectary specialist'],e:['','Junior engineer','Facility engineer','Senior engineer','Lead engineer','Chief engineer'],
  q:['','Junior QC analyst','QC analyst','QC scientist','Senior QC scientist','Head of QC'],r:['','Research assistant','Research officer','Research scientist','Senior research scientist','Principal investigator'],
  m:['','Shift supervisor','Facility manager','Senior facility manager','Operations lead','Director of operations']};
@@ -524,7 +525,9 @@ const tired=s=>s.fat>80&&s.skill<4;
 const techMul=s=>tired(s)?1.1:1.2+0.1*s.skill;
 const WAGE={t:[30,15],e:[45,15],q:[40,18],r:[45,20],m:[120,40]};
 const wage=s=>WAGE[s.role][0]+WAGE[s.role][1]*s.skill;
-const engTime=(s,base)=>base*(1.25-0.15*s.skill)*(hasB('workshop')?0.7:1);
+const engTime=(s,base)=>base*(1.25-0.15*s.skill)*(s.leg?0.5:1)*(hasB('workshop')?0.7:1);
+const ttl=s=>s.leg?'Master engineer':TTL[s.role][s.skill];
+function grantAbbey(){if(!G||G.fl<5||G.abbey)return false;G.abbey=1;G.staff.push({id:'abbey',name:'Abbey',role:'e',room:-1,fat:0,skill:5,leg:1});const ord={t:0,q:1,e:2,r:3,m:4};G.staff.sort((a,b)=>ord[a.role]-ord[b.role]);toast('Abbey, Master Engineer, joins your team!','gold');return true}
 function baseMul(i){let m=1;
   if(i===1)m*=(1+0.3*lv('hatch'))*(rs('hatchmed')?1.15:1);
   if(i===2)m*=(1+0.15*lv('larvfast'))*(rs('larvdiet')?1.15:1);
@@ -548,12 +551,13 @@ function pickStrain(){const used=new Set([...G.orders.map(o=>o.strain),...(R?R.o
 const modulesTotal=()=>8+4*G.plot;
 function modulesUsed(){let m=0;for(let i=1;i<=5;i++)m+=1+(G.size[i]||0);for(const b of BLD)if(hasB(b.id))m+=b.m;return m}
 const maxSize=()=>[0,1,1,2,2,4,4,4,4][G.fl];
+function capUsed(r){return G.staff.filter(s=>s.role===r&&!s.leg).length}
 function cap(role){const f=G.fl;return role==='t'?Math.min(12,3+f+(hasB('staffroom')?2:0)):role==='e'?Math.min(5,1+Math.floor(f/2)):role==='q'?(f>=2?Math.min(3,1+Math.floor((f-2)/2)):0):role==='r'?(hasB('lab')?Math.min(4,1+Math.floor((f-3)/2)):0):role==='m'?(f>=5?1:0):0}
 const maxSkill=()=>G.fl>=5?5:G.fl>=3?4:3;
 const rewardMul=()=>(1+0.09*(G.fl-1))*(1+0.004*Math.min(G.shift,100))*(rs('partners')?1.1:1)*(1+0.03*(G.opt||0));
 const mastCost=()=>Math.round(25000*Math.pow(1.35,G.mast||0)/100)*100;const optCost=()=>Math.round(40*Math.pow(1.3,G.opt||0));
 const fatigueMul=()=>(hasB('staffroom')?0.7:1)*(rs('wellbeing')?0.7:1);
-const wearMul=()=>(lv('alarm')>=2?0.55:lv('alarm')?0.7:1)*(rs('predmaint')?0.8:1);
+const wearMul=()=>(lv('alarm')>=2?0.55:lv('alarm')?0.7:1)*(rs('predmaint')?0.8:1)*(G.staff.some(x=>x.leg)?0.9:1);
 function levelReq(l){const L=LEVELS[l-1];if(!L||!L.req)return null;const q=L.req;const out=[];
   out.push({t:`★ ${q.rep} reputation`,ok:G.rep>=q.rep,cur:G.rep});
   out.push({t:`${q.orders} orders delivered`,ok:G.tot.orders>=q.orders,cur:G.tot.orders});
@@ -872,7 +876,7 @@ function renderOrders(){
 function renderStaff(){
   const many=G.staff.length>8;setH('staff',G.staff.filter(s=>s.role==='t'||s.role==='e'||s.role==='q').map(s=>{const away=R.away[s.id];const busy=s.room>=0;
    const where=away?`Away ${Math.ceil(away)}s`:busy?(s.role==='e'?'Working':ST[s.room].short):(s.role==='e'?'Engineer':s.role==='q'?'QC':'Free');
-   return `<div class="sp${R.sel===s.id?' sel':''}${away||busy?' busy':''}" data-s="${s.id}"><div class="av ${s.role}${s.skill>=4?' s4':''}" style="--f:${Math.round(s.fat/5)*5};--fc:${s.fat>80?'#D64533':s.fat>50?'#E39B1B':'#3E9A4B'}">${s.role==='t'?'<i class="fat"></i>':''}${s.name[0]}</div>${many?'':`<div><div class="nm">${s.name}</div><div class="rl"><span class="stars">${'★'.repeat(s.skill)}</span> ${where}</div></div>`}</div>`}).join(''));
+   return `<div class="sp${R.sel===s.id?' sel':''}${away||busy?' busy':''}" data-s="${s.id}"><div class="av ${s.role}${s.skill>=4?' s4':''}${s.leg?' leg':''}" style="--f:${Math.round(s.fat/5)*5};--fc:${s.fat>80?'#D64533':s.fat>50?'#E39B1B':'#3E9A4B'}">${s.role==='t'?'<i class="fat"></i>':''}${s.name[0]}</div>${many?'':`<div><div class="nm">${s.name}</div><div class="rl"><span class="stars">${'★'.repeat(s.skill)}</span> ${where}</div></div>`}</div>`}).join(''));
 }
 function bottleneckNow(){let best=-1,bv=0;for(let i=1;i<=5;i++){const waiting=G.batches.filter(b=>(b.state==='ready'||b.state==='wait')&&b.st===i-1).length;if(count(i)>=slots(i)&&waiting>=2&&waiting>bv){bv=waiting;best=i}}return best}
 function hintText(){
@@ -897,7 +901,7 @@ function renderEvtBar(){if(R.evt){const i=$('#evt .tb i');if(i)i.style.width=(R.
 function render(){renderHUD();renderOrders();renderRooms();renderStaff();setH('hintTx',hintText());renderEvtBar();renderTut()}
 
 /* ---------- shift flow ---------- */
-function startShift(){newRun();for(const s of G.staff)if(s.role==='e')s.room=-1;
+function startShift(){grantAbbey();newRun();for(const s of G.staff)if(s.role==='e')s.room=-1;
   if(G.t>0){R.t=G.t;R.nextOffer=2;R.sched=R.sched.filter(x=>x.t>R.t);if(R.rushWarn>0&&R.rushWarn<R.t)R.rushWarn=-1}G.t=0;
   for(const k in cache)delete cache[k];buildLine();state='play';show(null);renderEvt();
   if(G.tut&&G.shift===1){R.tutOn=true;R.tut=0;render();requestAnimationFrame(()=>{sizeTokens();tutGo(0)})}
@@ -971,12 +975,12 @@ function renderShop(){const fix=R?R.bottleneck:-1;let body='';
    `<p style="font-size:12px;color:var(--quiet)">Spend 🧬 research points on projects. You have <b>🧬 ${G.sci}</b> and ${n} of ${RES.length} projects done. Earn more from study orders${hasB('lab')?' and your Research Lab':' and a Research Lab (Build tab)'}.</p>
    <div class="shopgrid">${RES.map(r=>{const own=rs(r.id),lock=r.f>G.fl,pre=r.pre&&!rs(r.pre);const can=!own&&!lock&&!pre&&G.sci>=r.c;
      return `<div class="up${own?' own':''}${lock||pre?' lock':''}"><h4>${r.n}</h4><div class="d">${r.d}${r.pre?`<br><i>After: ${RES.find(x=>x.id===r.pre).n}</i>`:''}</div><button data-ui="res:${r.id}" ${can?'':'disabled'}>${own?'Done':lock?`Needs level ${r.f}`:pre?'Needs earlier project':'🧬 '+r.c}</button></div>`}).join('')}</div>`}
-  else if(shopTab==='team'){const cnt=r=>G.staff.filter(s=>s.role===r).length;
+  else if(shopTab==='team'){const cnt=capUsed;
    const lim=['t','e','q','r','m'].filter(r=>cap(r)>0||cnt(r)>0).map(r=>`${ROLE[r]}s ${cnt(r)}/${cap(r)}`).join(' · ');
    body=`<p style="font-size:12px;color:var(--quiet)">Skilled staff work faster, tire less and earn perks. Training goes up to ${maxSkill()} stars at this level. Team places grow as your facility levels up. ${lim}</p>
    <div class="secth">Your team</div><div class="shopgrid">${G.staff.map(s=>{const nx=s.skill+1;const cost=Math.round((TRAIN[s.skill]||0)*(rs('trainprog')?0.7:1));const rq=TRAIN_REP[nx]||0;const max=s.skill>=5,capd=s.skill>=maxSkill();
      const can=!max&&!capd&&G.credits>=cost&&G.rep>=rq;
-     return `<div class="mem"><div class="av ${s.role}${s.skill>=4?' s4':''}">${s.name[0]}</div><div class="mi"><b>${s.name}</b><span class="ttl">${TTL[s.role][s.skill]}</span><span class="stars">${stars(s.skill)}</span><span class="pk">${perks(s)}</span><span class="ttl">Wage ◈${wage(s)} per shift</span>
+     return `<div class="mem"><div class="av ${s.role}${s.skill>=4?' s4':''}${s.leg?' leg':''}">${s.name[0]}</div><div class="mi"><b>${s.name}${s.leg?' 🏅':''}</b><span class="ttl">${ttl(s)}</span><span class="stars">${stars(s.skill)}</span><span class="pk">${perks(s)}</span><span class="ttl">Wage ◈${wage(s)} per shift</span>
      <button data-ui="train:${s.id}" ${can?'':'disabled'}>${max?'Fully trained':capd?`Next level of training at facility level ${G.fl<3?3:5}`:rq>G.rep?`Train: needs ★${rq}`:`Train to ★${nx} ◈${fmt(cost)}`}</button></div></div>`}).join('')}</div>
    <div class="secth">Candidates this shift</div><div class="shopgrid">${G.cands.map((c,k)=>{const full=cnt(c.role)>=cap(c.role);const can=!c.hired&&!full&&G.credits>=c.cost;
      return `<div class="mem"><div class="av ${c.role}${c.skill>=4?' s4':''}">${c.name[0]}</div><div class="mi"><b>${c.name}</b><span class="ttl">${TTL[c.role][c.skill]}</span><span class="stars">${stars(c.skill)}</span><span class="pk">${perks(c)}</span><span class="ttl">Wage ◈${wage(c)} per shift</span>
@@ -994,6 +998,7 @@ function renderShop(){const fix=R?R.bottleneck:-1;let body='';
   $('#shopC').innerHTML=`<div class="shophead"><h2>Between shifts</h2><div class="res">◈ ${fmt(G.credits)} · ★ ${G.rep}${G.fl>=3?` · 🧬 ${G.sci}`:''}</div><button class="bigbtn" data-ui="next">Start shift ${G.shift} ▶</button></div>
    <div class="tabs">${tabs.map(([k,n])=>`<button data-ui="tab:${k}" class="${shopTab===k?'on':''}">${n}</button>`).join('')}</div>${body}`}
 function perks(s){const p=[];if(s.role==='t'){p.push(`+${Math.round((1.2+0.1*s.skill-1)*100)}% room speed`);if(s.skill>=3)p.push('Careful: batches do not lose quality while waiting');if(s.skill>=4)p.push('Tireless');if(s.skill>=5)p.push('Moves ready batches on by themselves');}
+  else if(s.leg)p.push('Fixes twice as fast as any other engineer','Services and repairs by himself','Never tires','Every room wears 10% slower while he is on the team');
   else if(s.role==='e'){p.push(`Fixes ${Math.round((1-(1.25-0.15*s.skill))*100)>0?Math.round((1-(1.25-0.15*s.skill))*100)+'% faster':'at normal speed'}`);if(s.skill>=3)p.push('Services worn kit without being asked');if(s.skill>=4)p.push('Repairs breakdowns by themselves');}
   else if(s.role==='q')p.push(`Works in the QC Lab: +${Math.round((0.2+0.1*s.skill)*100)}% QC speed`,`Re-tests near misses (within ${((1+s.skill)*1.5).toFixed(1)} points)`);
   else if(s.role==='r')p.push(`Earns 🧬 ${2*s.skill} every shift in the Research Lab`);
@@ -1007,10 +1012,10 @@ function buyPlot(){const pl=PLOTS[G.plot];if(!pl||pl.f>G.fl||G.credits<pl.c)retu
 function research(id){const r=RES.find(x=>x.id===id);if(!r||rs(id)||r.f>G.fl||(r.pre&&!rs(r.pre))||G.sci<r.c)return;G.sci-=r.c;G.res[id]=1;sfx('zone');toast(`Research complete: ${r.n}`,'gold');checkAch();save();renderShop()}
 function levelUp(){if(!levelReady())return;const nx=LEVELS[G.fl];G.credits-=nx.req.cost;G.fl++;sfx('zone');vib([60,40,60,40,120]);
   toast(`Facility level ${G.fl}: ${nx.n}!`,'gold');for(let k=0;k<12;k++)burst({x:rnd(FW*0.2,FW*0.8),y:rnd(FH*0.2,FH*0.6)},pick(['#C5B47E','#404A29','#2E8BD6','#D98B1F']),10);
-  G.cands=genCands();checkAch();save();renderShop()}
+  grantAbbey();G.cands=genCands();checkAch();save();renderShop()}
 function train(id){const s=G.staff.find(x=>x.id===id);if(!s||s.skill>=maxSkill())return;const cost=Math.round(TRAIN[s.skill]*(rs('trainprog')?0.7:1));if(G.credits<cost||G.rep<(TRAIN_REP[s.skill+1]||0))return;
   G.credits-=cost;s.skill++;sfx('zone');vib(25);toast(`${s.name} is now a ${TTL[s.role][s.skill]}`,'gold');checkAch();save();renderShop()}
-function hire(k){const c=G.cands[k];if(!c||c.hired||G.credits<c.cost||G.staff.filter(s=>s.role===c.role).length>=cap(c.role))return;G.credits-=c.cost;c.hired=true;
+function hire(k){const c=G.cands[k];if(!c||c.hired||G.credits<c.cost||capUsed(c.role)>=cap(c.role))return;G.credits-=c.cost;c.hired=true;
   G.staff.push({id:c.role+G.uid++,name:c.name,role:c.role,room:-1,fat:0,skill:c.skill});const ord={t:0,q:1,e:2,r:3,m:4};G.staff.sort((a,b)=>ord[a.role]-ord[b.role]);
   sfx('coin');toast(`${c.name} joins the team!`,'gold');checkAch();save();renderShop()}
 function showInfo(i){const [t,x]=INFO[i];$('#infoC').innerHTML=`<div class="big">${sv(SCN[i](ST[i].col||'#7d7a66'),'0 0 100 100')}</div><div><h2>${t}</h2><p>${x}</p>${i>0?`<p style="font-size:12px;color:var(--quiet)">This room: ${slots(i)} slot${slots(i)>1?'s':''}, about ${Math.round(stageTime(i))}s per batch.</p>`:''}<button class="bigbtn" data-ui="closeinfo">Back to work</button></div>`;
